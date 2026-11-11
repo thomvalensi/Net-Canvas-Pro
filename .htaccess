@@ -1,0 +1,9 @@
+Options -Indexes
+<FilesMatch "^(config\.php|netpro-config\.php|config\.sample\.php|schema\.sql|setup\.php|info\.json|README\.md|\.gitignore)$">
+  Require all denied
+</FilesMatch>
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^docs/ - [F,L]
+</IfModule>
+
