@@ -1,9 +1,15 @@
 Options -Indexes
-<FilesMatch "^(config\.php|netpro-config\.php|config\.sample\.php|schema\.sql|setup\.php|info\.json|README\.md|\.gitignore)$">
+<FilesMatch "^(config\.php|netpro-config\.php|config\.sample\.php|schema\.sql|setup\.php|info\.json|README\.md|\.gitignore|test_smoke\.php)$">
   Require all denied
 </FilesMatch>
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteRule ^docs/ - [F,L]
 </IfModule>
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-Frame-Options "SAMEORIGIN"
+  Header set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'"
+</IfModule>
+
 

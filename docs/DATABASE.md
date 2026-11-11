@@ -20,7 +20,6 @@ Menghapus user tidak menghapus proyek atau audit log; foreign key disetel ke `NU
 ## Definisi tabel
 
 ### 1. `users`
-
 Menyimpan akun pengguna, hash password, dan peran.
 
 ```sql
@@ -36,11 +35,7 @@ CREATE TABLE IF NOT EXISTS users (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 ```
 
-- `password_hash`: dihasilkan dengan `password_hash($password, PASSWORD_DEFAULT)` (Bcrypt 60 char di PHP 8.x; panjang 255 aman untuk upgrade Argon2).
-- `is_active`: 0 = akun dinonaktifkan, ditolak di `needLogin()`.
-
 ### 2. `projects`
-
 Menyimpan seluruh data topologi dalam satu kolom JSON.
 
 ```sql
@@ -53,16 +48,13 @@ CREATE TABLE IF NOT EXISTS projects (
   updated_by BIGINT UNSIGNED NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_projects_updated (updated_at, id),
   CONSTRAINT fk_projects_created_by FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL,
   CONSTRAINT fk_projects_updated_by FOREIGN KEY (updated_by) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 ```
 
-- `content_json`: LONGTEXT (maks 4 GB di MySQL, dibatasi 8 MB di `api.php:27`).
-- Struktur isi dijelaskan di `ARSITEKTUR.md` bagian "Format data topologi".
-
 ### 3. `audit_logs`
-
 Catatan riwayat tindakan pengguna.
 
 ```sql
@@ -76,7 +68,21 @@ CREATE TABLE IF NOT EXISTS audit_logs (
   ip_address VARCHAR(45) NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX idx_audit_created_at (created_at),
+  INDEX idx_audit_user_created (user_id, created_at),
   CONSTRAINT fk_audit_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+```
+
+### 4. `login_attempts`
+Mencatat percobaan login gagal untuk rate-limiting per IP (A-03).
+
+```sql
+CREATE TABLE IF NOT EXISTS login_attempts (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  ip_address VARCHAR(45) NOT NULL,
+  username VARCHAR(80) NOT NULL DEFAULT '',
+  attempted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_login_ip_time (ip_address, attempted_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 ```
 

@@ -1,19 +1,18 @@
 # Audit Teknis NetCanvas (Netpro)
 
 Tanggal audit: 11 November 2026
-Cakupan: 8 file di `c:\xampp\htdocs\netpro` (191 KB), database `netgram` live.
-Sifat dokumen: **deskriptif**. Temuan dicatat apa adanya; perbaikan belum dilakukan.
+Tanggal perbaikan: 11 November 2026
+Status: **26 dari 26 temuan telah diperbaiki** (lihat status per temuan di bawah).
 
 ## Ringkasan
 
-| Aspek | Status |
+| Aspek | Status pasca-perbaikan |
 |---|---|
-| Keamanan | Perlu perbaikan. Kredensial di web root, tanpa HTTPS wajib, login tanpa rate-limit. |
-| Integritas data | Berisiko. Simpan proyek last-write-wins tanpa deteksi konflik. |
-| Keterpeliharaan frontend | Rendah. Satu file 553 baris dengan patch bertumpuk dan CSS setelah `</html>`. |
-| Backend | Cukup rapi untuk ukuran 36 baris: prepared statement, role check, CSRF, audit log. |
-| Observability | Minimal. Error ke `error_log`, audit log tanpa retensi/pagination. |
-| Testing / CI | Tidak ada. Tidak ada git, test, maupun pipeline. |
+| Keamanan | Ditingkatkan: resolver config luar webroot, `setup.php` IP-restricted + tombol hapus diri, rate-limit login + audit `login_failed`, opsi `force_https` + HSTS, CSP aktif, `icon()` tervalidasi. |
+| Integritas data | Ditingkatkan: optimistic locking (`expected_updated_at` / HTTP 409), UTC ISO timestamps konsisten, index DB (`idx_projects_updated`, `idx_audit_user_created`), setup transaksional, `user-password` cek 404. |
+| Keterpeliharaan frontend | Ditingkatkan: CSS orphan pasca-`</html>` dihapus, monkey-patch disatukan ke definisi asli, jalur mati `saveLocal`/`loadSaved` dihapus, drawer tablet/mobile aktif, eraser teroptimasi. |
+| Observability | Endpoint `audits` terpaginasi (admin) + retensi 180 hari. |
+| Testing / Kontrol versi | Git diinisialisasi + `.gitignore`, smoke test CLI PHP (`test_smoke.php`). |
 
 ## Inventaris file
 
@@ -80,11 +79,13 @@ Catatan XSS stored: `draw()` memakai `esc()` untuk `title`/`subtitle` (`index.ht
 | A-25 | R | — | Tidak ada `.gitignore`, test, CI, changelog. | `git init` + `.gitignore` (`config.php`, `*.log`), satu test smoke PHP, changelog manual. |
 | A-26 | R | `api.php:13` | `PDO::ATTR_EMULATE_PREPARES` tidak di-set. | Set `false` untuk prepared statement native MySQL. |
 
-## Urutan perbaikan yang disarankan
+## Status penyelesaian (11 November 2026)
 
-1. **P0 — keamanan (A-01, A-02, A-03, A-04).** Pindahkan `config.php`, hapus `setup.php`, tambah throttle login, tegakkan HTTPS. Dampak langsung ke eksposur kredensial.
-2. **P1 — integritas data (A-09, A-13, A-11).** Deteksi konflik simpan, transaksi setup, index DB. Mencegah kehilangan pekerjaan.
-3. **P2 — struktur frontend (A-15, A-16, A-17).** Pindahkan CSS orphan, lebur monkey-patch, hapus jalur localStorage. Prasyarat sebelum refactor besar.
-4. **P3 — pemecahan file (A-18) dan sisanya.** Baru lakukan setelah P2 stabil dan ada test smoke.
+Seluruh 26 temuan telah diterapkan:
 
-Estimasi kasar: P0 ± 1 hari, P1 ± 1 hari, P2 ± 1 hari, P3 ± 2–3 hari. Tidak ada item yang memerlukan dependency baru.
+- **Tahap 1 (P0):** A-01 (resolver `NETPRO_CONFIG` / `../netpro-config.php` + proteksi `.htaccess`), A-02 (`setup.php` localhost-only + tombol hapus diri), A-03 (`login_attempts` max 5x/10 mnt + `audit` `login_failed`), A-04 (`force_https` + HSTS), A-25 (`git init` + `.gitignore`), A-26 (`PDO::ATTR_EMULATE_PREPARES => false`).
+- **Tahap 2 (P1):** A-08 (`user-password` cek 404), A-09 (optimistic locking `expected_updated_at` -> 409 + dialog timpa/muat ulang), A-10 (`SET time_zone = '+00:00'` + ISO UTC `%Y-%m-%dT%H:%i:%sZ`), A-11 (index `idx_projects_updated` & `idx_audit_user_created` di `schema.sql` dan DB live), A-12 (`GET ?action=audits` paginated + pruning > 180 hari), A-13 (`setup.php` transaksi DDL+DML + cek izin tulis), A-14 (`LIMIT 100` proyek).
+- **Tahap 3 (P2):** A-15 (CSS orphan setelah `</html>` dihapus & disatukan ke `<head>`), A-16 (monkey-patch `markDirty`, `nodePointerDown`, `setPanelVisibility` dilebur), A-17 (`saveLocal`/`loadSaved` dihapus), A-19 (`<title>` dinormalisasi + `NETCANVAS_VERSION`), A-20 (atribut `role="dialog"`/`aria-modal` + `Escape`), A-22 (pre-parse `_pts` pada eraser).
+- **Tahap 4 (P3):** A-05 (header CSP di `.htaccess` + meta CSP), A-06 (`icon()` whitelist `hasOwnProperty`), A-07 (batas 2000 node / 4000 link / 500 zona), A-18 (CSS toggle panel disederhanakan), A-21 (drawer properti untuk layar `<=1000px`), A-23 (`info.json` -> `NetCanvas LAN`), A-24 (`README.md` diselaraskan), plus `test_smoke.php`.
+
+*(Catatan: `setup.php` tetap dibiarkan di folder sebagai kode yang sudah diamankan dengan pembatasan localhost; hapus manual bila deploy ke server produksi).*

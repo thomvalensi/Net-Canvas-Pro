@@ -1,7 +1,8 @@
 {
-    "name" : "Netpro",
+    "name" : "NetCanvas LAN",
     "description": "Aplikasi mapping visual jaringan kantor",
     "category": "networking",
     "tags": ["networking"],
-    "status": "dev"
+    "status": "active"
 }
+

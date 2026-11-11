@@ -57,34 +57,20 @@ File ini adalah gabungan beberapa iterasi. Urutan eksekusi penting.
 
 | Baris | Blok | Isi |
 |---|---|---|
-| 1-5 | head | meta, `<title>` (memuat versi) |
-| 6-74 | `<style>` #1 | CSS utama: token tema, layout, node, wire, modal, responsif |
-| 76-122 | body markup | topbar, sidebar palet, canvas, rightbar properti, modal import/export, context menu |
-| 123-393 | `<script>` #1 | **Mesin kanvas**: state, geometri, render, interaksi, undo, import/export, shortcut |
-| 395-404 | `<style>` #2 | Gaya auth gate + project/user manager + aturan `.viewer` |
-| 408-452 | `<script>` #2 | IIFE **lapisan LAN**: `api()`, login, role, proyek, pengguna, autosave |
-| 455-483 | `<style>` #3 | Gaya dialog `uiConfirm`/`uiPrompt`/`uiAlert` |
-| 494-518 | `<script>` #3 | `netcanvas-dialog-controller`: antrean dialog berbasis Promise |
-| 520-538 | `<script>` #4 | Penempatan tombol toggle panel di bawah rail alat |
-| 539 | — | `</body></html>` |
-| 541-570 | `<style>` #5, #6 | **Orphan**: dua blok CSS setelah `</html>` (temuan A-15) |
+| 1-77 | head + `<style>` #1 | meta, CSP, `<title>`, CSS utama termasuk panel toggle & drawer mobile |
+| 78-127 | body markup | topbar, sidebar palet, canvas, rightbar properti, modal import/export, context menu |
+| 128-402 | `<script>` #1 | **Mesin kanvas**: state, geometri, render, interaksi, undo, import/export, shortcut |
+| 404-414 | `<style>` #2 | Gaya auth gate + project/user manager + aturan `.viewer` |
+| 418-462 | `<script>` #2 | IIFE **lapisan LAN**: `api()`, login, role, proyek, pengguna, autosave & locking |
+| 465-493 | `<style>` #3 | Gaya dialog `uiConfirm`/`uiPrompt`/`uiAlert` |
+| 504-528 | `<script>` #3 | `netcanvas-dialog-controller`: antrean dialog berbasis Promise |
+| 530-548 | `<script>` #4 | Penempatan tombol toggle panel di bawah rail alat |
 
 ### Dua lapisan JavaScript
 
-**Lapisan 1 (baris 123-393)** mendefinisikan seluruh mesin editor sebagai fungsi global (`function draw()`, `function addNode()`, dst). Lapisan ini juga memasang listener keyboard, drag-drop palet, dan tombol toolbar.
+**Lapisan 1** mendefinisikan mesin editor (`draw()`, `addNode()`, dll). `markDirty()` memanggil `window.scheduleAutoSave?.()`, dan `nodePointerDown()` mengecek `window.canEdit?.()` secara langsung tanpa monkey-patch.
 
-**Lapisan 2 (baris 408-452)** adalah IIFE yang menyimpan `currentUser`, `csrf`, `currentProjectId`, dan `autoSaveTimer` secara privat, lalu **menimpa** sebagian perilaku lapisan 1:
-
-| Baris | Yang ditimpa | Alasan |
-|---|---|---|
-| 342 | `setPanelVisibility` | Sinkronkan `aria-pressed` tombol toggle |
-| 432 | `markDirty` | Ganti "simpan lokal" dengan autosave server 1800 ms |
-| 433 | `#saveBtn`, `#projectName` | Arahkan ke `saveServer()` |
-| 435 | `nodePointerDown` | Blokir drag saat role viewer |
-| 436 | listener `keydown` (capture) | Blokir `Delete`/`Ctrl+S` untuk viewer |
-| 422 | `window.canEdit` | Diekspos agar lapisan 1 bisa cek izin |
-
-Konsekuensi: **jangan** menambah logika edit di lapisan 1 tanpa memeriksa `canEdit()`. Perubahan urutan blok script dapat mengubah perilaku.
+**Lapisan 2** mengelola autentikasi, sesi, CSRF, dan persistensi server (`saveServer` dengan `expected_updated_at` untuk optimistic locking, serta penanganan konflik 409). Jalur proyek `localStorage` (`saveLocal`/`loadSaved`) telah dihapus; database adalah satu-satunya sumber kebenaran.
 
 ### State global
 
