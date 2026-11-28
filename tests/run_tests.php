@@ -25,7 +25,7 @@ assert(!str_contains($indexHtml, "script-src 'self' 'unsafe-inline'"), 'index.ht
 assert(str_contains($htaccess, "script-src 'self'"), '.htaccess must enforce strict script-src self');
 assert(!str_contains($htaccess, "script-src 'self' 'unsafe-inline'"), '.htaccess must NOT allow unsafe-inline scripts');
 assert(preg_match_all('/<script\b/i', $indexHtml) === 1, 'index.html must have only one external module script tag');
-assert(str_contains($indexHtml, '<script type="module" src="assets/js/app.js"></script>'), 'index.html must load assets/js/app.js as module');
+assert(preg_match('/<script\s+type="module"\s+src="assets\/js\/app\.js(?:\?[^"]*)?"><\/script>/', $indexHtml) === 1, 'index.html must load assets/js/app.js as module');
 echo "[PASS] Strict CSP & modular script assertions\n";
 
 // 2b. Verify all JS module imports resolve and all static $id() references exist in index.html

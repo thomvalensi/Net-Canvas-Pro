@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'">
 <title>NetCanvas — Network Topology Studio</title>
-<link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/app.css?v=2.0.1">
 </head>
 <body class="auth-pending">
 <div class="app">
@@ -404,7 +404,7 @@
     </div>
     <p style="margin-bottom:0">Memeriksa sesi masuk…</p>
   </div>
-  <form class="auth-card" id="loginForm">
+  <form class="auth-card" id="loginForm" hidden>
     <div class="auth-brand">
       <div class="auth-logo">⌘</div>
       <div><h2>NetCanvas</h2><div style="color:var(--muted);font-size:12px;margin-top:2px">Network Topology Studio v2.0</div></div>
@@ -441,6 +441,6 @@
   </section>
 </div>
 
-<script type="module" src="assets/js/app.js"></script>
+<script type="module" src="assets/js/app.js?v=2.0.1"></script>
 </body>
 </html>

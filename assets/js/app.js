@@ -109,6 +109,8 @@ function updateProjectBadge() {
 function showLogin(message = '') {
   document.body.classList.remove('auth-pending');
   document.body.classList.add('auth-locked');
+  $id('authChecking').hidden = true;
+  $id('loginForm').hidden = false;
   $id('loginError').style.display = message ? 'block' : 'none';
   $id('loginError').textContent = message;
   $id('loginPassword').value = '';
@@ -117,6 +119,8 @@ function showLogin(message = '') {
 
 function hideLogin() {
   document.body.classList.remove('auth-pending', 'auth-locked');
+  $id('authChecking').hidden = true;
+  $id('loginForm').hidden = true;
   window.dispatchEvent(new Event('resize'));
 }
 
