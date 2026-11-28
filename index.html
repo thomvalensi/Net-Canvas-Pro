@@ -1,547 +1,439 @@
 <!doctype html>
 <html lang="id">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'">
 <title>NetCanvas — Network Topology Studio</title>
-<style>
-:root{--bg:#0b1020;--panel:#11182a;--panel2:#172137;--line:#26334d;--text:#e8eefb;--muted:#91a0bb;--blue:#6ea8fe;--cyan:#56d8e8;--green:#61d6a4;--orange:#ffbf69;--pink:#ff8eaa;--shadow:0 14px 40px #02061755}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 40% -20%,#1b2d50 0,transparent 50%),var(--bg);color:var(--text);font:14px/1.4 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;height:100vh;overflow:hidden}button,input,select,textarea{font:inherit}button{border:1px solid var(--line);background:#1a2740;color:var(--text);padding:9px 12px;border-radius:10px;cursor:pointer;transition:.16s}button:hover{border-color:#5c7eb7;background:#223453}button.primary{background:linear-gradient(135deg,#3978ef,#5b65df);border-color:transparent;color:white;font-weight:650}button.ghost{background:transparent}button.danger{color:#ff9aab}.app{height:100vh;display:grid;grid-template-rows:68px 1fr}.topbar{display:flex;align-items:center;gap:16px;padding:0 20px;border-bottom:1px solid #26334d;background:#0c1324dd;backdrop-filter:blur(18px);z-index:4}.brand{display:flex;align-items:center;gap:11px;min-width:220px}.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#4285f4,#7c5cff);display:grid;place-items:center;box-shadow:0 6px 20px #4e6eff45}.logo svg{width:23px}.brand h1{font-size:16px;letter-spacing:-.4px;margin:0}.brand small{display:block;color:var(--muted);font-size:11px;margin-top:1px}.project-name{display:flex;align-items:center;gap:8px;color:#c9d5eb}.project-name input{background:transparent;border:1px solid transparent;color:inherit;padding:8px;width:190px;border-radius:8px}.project-name input:focus{outline:none;border-color:var(--line);background:#121d31}.top-actions{margin-left:auto;display:flex;gap:8px;align-items:center}.status{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;margin-right:8px}.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 9px #61d6a477}.workspace{min-height:0;display:grid;grid-template-columns:218px minmax(300px,1fr) 260px;transition:grid-template-columns .18s ease}.workspace.hide-left{grid-template-columns:0 minmax(0,1fr) 260px}.workspace.hide-right{grid-template-columns:218px minmax(0,1fr) 0}.workspace.hide-left.hide-right{grid-template-columns:0 minmax(0,1fr) 0}.workspace.hide-left .sidebar,.workspace.hide-right .rightbar{display:none}.workspace.hide-left .canvas-wrap,.workspace.hide-right .canvas-wrap{grid-column:2;min-width:0;width:100%}.panel-toggle.active{background:#315da3;border-color:#8bb5ff;color:#fff}.panel-toggle{white-space:nowrap}.canvas-panel-toggle{position:absolute;z-index:6;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:7px;padding:10px 9px;border:1px solid #426087;background:#101a2df2;color:#e8eefb;box-shadow:0 8px 24px #02061766;backdrop-filter:blur(10px);font-size:11px;font-weight:650;white-space:nowrap}.canvas-panel-toggle.left{left:8px;border-radius:0 10px 10px 0}.canvas-panel-toggle.right{right:8px;border-radius:10px 0 0 10px}.canvas-panel-toggle .chev{font-size:15px;line-height:1}.canvas-panel-toggle.active{background:#315da3;border-color:#8bb5ff}.workspace.hide-left .canvas-panel-toggle.left,.workspace.hide-right .canvas-panel-toggle.right{background:#315da3;border-color:#8bb5ff}@media(max-width:700px){.canvas-panel-toggle{padding:9px 7px;font-size:10px}.canvas-panel-toggle .toggle-label{display:none}.canvas-panel-toggle.left{top:54%}.canvas-panel-toggle.right{top:54%}}.sidebar{grid-column:1;min-width:0;background:#0e1628;border-right:1px solid var(--line);padding:17px 13px;overflow:auto}.rightbar{grid-column:3;min-width:0;background:#0e1628;border-left:1px solid var(--line);padding:17px 14px;overflow:auto}.section-title{font-size:10px;letter-spacing:1.35px;text-transform:uppercase;color:#8091b0;font-weight:750;margin:5px 7px 12px}.search{width:100%;background:#111d32;border:1px solid #273650;color:var(--text);padding:10px 11px;border-radius:10px;margin-bottom:18px;outline:none}.palette{display:grid;grid-template-columns:1fr 1fr;gap:8px}.palette-item{border:1px solid #273650;background:#121d31;border-radius:12px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:7px;cursor:grab;user-select:none;min-height:82px}.palette-item:hover{border-color:#6388c9;transform:translateY(-1px);background:#192843}.palette-item[draggable="true"]:active{cursor:grabbing}.palette-item.dragging{opacity:.48;transform:scale(.97)}.canvas-wrap.drop-target{outline:2px dashed #67e8f9;outline-offset:-8px;background-color:#0d1b2d}.canvas-wrap.drop-target:after{content:"Lepaskan untuk menambahkan perangkat";position:absolute;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%);padding:12px 18px;border:1px solid #67e8f9;border-radius:12px;background:#10253beF;color:#dffbff;font-weight:700;box-shadow:0 10px 35px #02061788;pointer-events:none}.canvas-wrap.drop-target .canvas-toolbar{opacity:.65}.picon{width:35px;height:35px;border-radius:10px;display:grid;place-items:center;background:#1d3353;color:#85b5ff}.picon svg{width:21px;height:21px}.palette-item span:last-child{font-size:11px;color:#c4d0e5}.sidebar-note{margin-top:18px;padding:12px;border:1px solid #26344c;background:#111b2e;border-radius:12px;color:var(--muted);font-size:11px;line-height:1.6}.sidebar-note strong{color:#dbe7fb;display:block;margin-bottom:4px}.canvas-wrap{grid-column:2;min-width:0;min-height:0;position:relative;overflow:hidden;background-color:#0a1120;background-image:radial-gradient(#34425e 1px,transparent 1px);background-size:22px 22px}.canvas-toolbar{position:absolute;z-index:3;top:14px;left:16px;right:16px;display:flex;align-items:center;gap:8px;pointer-events:none}.canvas-toolbar>*{pointer-events:auto}.pill{border:1px solid #2b3b58;background:#101a2de8;backdrop-filter:blur(10px);border-radius:10px;padding:8px 10px;color:#bac9e2;font-size:12px;display:flex;align-items:center;gap:7px}.pill strong{color:#e7efff}.toolbar-spacer{flex:1}.icon-btn{width:36px;height:35px;padding:0;display:grid;place-items:center}.icon-btn svg{width:16px}.canvas-viewport{position:absolute;inset:0;overflow:auto}.canvas{position:relative;width:1500px;height:980px;transform-origin:0 0}.wires{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}.wire{fill:none;stroke:#5c7299;stroke-width:2.1;opacity:.9;pointer-events:stroke;cursor:pointer}.wire.selected-wire,.wire.multi-selected-wire{stroke:#38e8ff;stroke-width:4.2;opacity:1;filter:drop-shadow(0 0 3px #38e8ff99)}.freehand-path{fill:none;stroke:#f5ad4e;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;pointer-events:stroke;cursor:pointer}.freehand-path.selected-stroke,.freehand-path.multi-selected-stroke{stroke:#38e8ff;stroke-width:4.5;filter:drop-shadow(0 0 4px #38e8ff99)}.wire.active{stroke:var(--cyan);stroke-width:2.8}.wire-label{font-size:11px;fill:#b4c4df;paint-order:stroke;stroke:#0a1120;stroke-width:5px;stroke-linejoin:round}.node{position:absolute;width:164px;min-height:92px;border:1px solid #3b4c6b;background:linear-gradient(145deg,#192943,#111c30);border-radius:15px;box-shadow:0 10px 25px #02061766;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:13px 10px 10px;cursor:grab;user-select:none;z-index:2;transition:border-color .12s,box-shadow .12s}.node:hover{border-color:#729ce4;box-shadow:0 12px 30px #02061788}.node.selected{border-color:#6ea8fe;box-shadow:0 0 0 3px #6ea8fe24,0 12px 30px #02061788}.node-resize-handle{position:absolute;width:22px;height:22px;touch-action:none;pointer-events:auto;border:2px solid #0891b2;background:#eafcff;border-radius:4px;z-index:30;padding:0;min-width:0;min-height:0;box-shadow:0 1px 6px #020617cc;display:block!important;user-select:none;-webkit-user-select:none}.node-resize-handle.nw{left:-11px;top:-11px;cursor:nwse-resize}.node-resize-handle.n{left:calc(50% - 11px);top:-9px;cursor:ns-resize}.node-resize-handle.ne{right:-11px;top:-11px;cursor:nesw-resize}.node-resize-handle.e{right:-9px;top:calc(50% - 11px);cursor:ew-resize}.node-resize-handle.se{right:-11px;bottom:-11px;cursor:nwse-resize}.node-resize-handle.s{left:calc(50% - 11px);bottom:-9px;cursor:ns-resize}.node-resize-handle.sw{left:-11px;bottom:-11px;cursor:nesw-resize}.node-resize-handle.w{left:-9px;top:calc(50% - 11px);cursor:ew-resize}.viewer .node-resize-handle{display:block!important;visibility:visible!important;opacity:1!important}.node .node-icon{width:32px;height:32px;display:grid;place-items:center;border-radius:10px;margin-bottom:7px;background:#203858;color:#8cbcff}.node .node-icon svg{width:21px;height:21px}.node .node-title{font-weight:650;font-size:12px;color:#eef4ff;line-height:1.3;max-width:100%;overflow-wrap:anywhere}.node .node-sub{font-size:10px;color:#91a4c4;margin-top:4px;max-width:100%;overflow-wrap:anywhere}.node[data-kind="isp"] .node-icon{background:#253454;color:#9dbdff}.node[data-kind="router"]{border-color:#3f6f9d}.node[data-kind="router"] .node-icon{background:#163b59;color:#65d9ed}.node[data-kind="switch"] .node-icon{background:#253653;color:#9ec8ff}.node[data-kind="server"] .node-icon{background:#153c37;color:#6fe0b1}.node[data-kind="pc"] .node-icon{background:#342c55;color:#c4adff}.node[data-kind="camera"] .node-icon{background:#473522;color:#ffca82}.node[data-kind="phone"] .node-icon{background:#45293b;color:#ff9ebc}.zone{position:absolute;border:1px dashed #354661;background:#15223a35;border-radius:22px;pointer-events:none}.zone-title{position:absolute;top:-12px;left:20px;background:#101a2d;color:#9cafce;padding:3px 10px;border:1px solid #34435f;border-radius:8px;font-size:10px;letter-spacing:.4px}.empty-hint{position:absolute;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none;color:#7f90ae}.empty-hint>div{max-width:280px}.empty-hint svg{width:44px;height:44px;opacity:.5;margin-bottom:10px}.empty-hint strong{display:block;color:#b5c4dc;font-size:15px;margin-bottom:5px}.empty-hint span{font-size:12px}.prop-empty{color:var(--muted);font-size:12px;line-height:1.7;padding:14px 7px}.field{margin-bottom:14px}.field label{display:block;color:#92a3bf;font-size:11px;margin:0 0 6px}.field input,.field select,.field textarea{width:100%;border:1px solid #2b3b57;background:#111d31;color:#e5edfc;border-radius:9px;padding:9px 10px;outline:none}.field textarea{min-height:66px;resize:vertical}.field input:focus,.field select:focus,.field textarea:focus{border-color:#638fe1}.field-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.color-options{display:flex;gap:8px}.swatch{width:24px;height:24px;border-radius:8px;border:2px solid #273650;cursor:pointer}.swatch.active{outline:2px solid #dbeafe;outline-offset:2px}.divider{height:1px;background:#24314a;margin:17px 0}.connection-item{border:1px solid #273650;background:#121d31;padding:10px;border-radius:10px;margin-bottom:8px;font-size:11px;color:#c4d1e7}.connection-item small{display:block;color:#8395b4;margin-top:4px}.connection-item button{padding:4px 7px;font-size:10px;float:right}.floating-tools{position:absolute;z-index:5;left:16px;top:76px;display:flex;flex-direction:column;gap:7px;padding:7px;border:1px solid #2b3b58;border-radius:14px;background:#101a2de8;backdrop-filter:blur(12px);box-shadow:0 12px 30px #02061755}.floating-tools button{width:42px;height:40px;padding:0;font-size:18px}.floating-tools button.active{background:#315da3;border-color:#8bb5ff;box-shadow:0 0 0 2px #6ea8fe33}.stroke-point-handle{fill:#fff;stroke:#0284c7;stroke-width:1.7;cursor:move}.stroke-rotate-handle{fill:#d9fbff;stroke:#0891b2;stroke-width:1.8;cursor:grab}.stroke-handle-line{stroke:#38e8ff;stroke-width:1.5;stroke-dasharray:3 3;pointer-events:none}.bottom-hint{position:absolute;bottom:14px;left:16px;display:flex;gap:7px;z-index:3}.bottom-hint .pill{font-size:10px}.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#e6f2ff;color:#15223b;padding:10px 16px;border-radius:12px;box-shadow:var(--shadow);z-index:20;font-weight:650;transition:.2s}.toast.show{opacity:1;transform:translate(-50%,0)}.modal-backdrop{position:fixed;inset:0;background:#020617b8;backdrop-filter:blur(7px);display:none;place-items:center;z-index:10;padding:20px}.modal-backdrop.open{display:grid}.modal{width:min(760px,100%);background:#111a2c;border:1px solid #34445f;border-radius:18px;box-shadow:var(--shadow);overflow:hidden}.modal-head{display:flex;align-items:center;padding:17px 20px;border-bottom:1px solid #2a3851}.modal-head h2{font-size:16px;margin:0}.modal-head button{margin-left:auto}.modal-body{padding:18px 20px}.modal-body p{color:#a3b3ce;font-size:12px;line-height:1.6;margin:0 0 12px}.modal textarea{width:100%;height:310px;resize:vertical;background:#09111f;color:#cde0ff;border:1px solid #2b3d5b;border-radius:12px;padding:14px;font:12px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;outline:none}.modal-foot{padding:14px 20px;border-top:1px solid #2a3851;display:flex;justify-content:space-between;gap:8px}.modal-foot .right{display:flex;gap:8px}.kbd{font-size:10px;border:1px solid #43516b;border-radius:5px;padding:2px 5px;color:#a9bad6}.mobile-menu{display:none}@media(max-width:1000px){.workspace{grid-template-columns:190px minmax(280px,1fr)}.rightbar{display:none}.brand{min-width:170px}.status{display:none}}@media(max-width:650px){body{overflow:auto;height:100dvh}.app{height:100dvh;grid-template-rows:60px 1fr}.topbar{padding:0 10px;gap:8px}.brand{min-width:0}.brand h1{font-size:14px}.brand small,.project-name,.status,.hide-mobile{display:none}.top-actions{gap:5px}.top-actions button{padding:8px}.workspace{grid-template-columns:1fr;grid-template-rows:1fr}.sidebar{display:none}.canvas-toolbar{top:9px;left:9px;right:9px}.canvas{transform-origin:0 0}.bottom-hint{left:9px;bottom:9px}.pill{padding:7px;font-size:10px}}
-
-/* Theme tokens and light appearance */
-:root{color-scheme:dark;--canvas-bg:#0a1120;--canvas-dot:#34425e;--surface:#0e1628;--surface-raised:#121d31;--surface-input:#111d31;--border-soft:#273650;--node-bg:linear-gradient(145deg,#192943,#111c30);--node-text:#eef4ff;--node-muted:#91a4c4;--wire-label-bg:#0a1120}
-body[data-theme="light"]{color-scheme:light;--bg:#f2f5fb;--panel:#ffffff;--panel2:#edf2fa;--line:#d9e1ee;--text:#1b2940;--muted:#687991;--blue:#2563eb;--cyan:#0891b2;--green:#059669;--orange:#d97706;--pink:#db2777;--shadow:0 14px 40px #22334a1c;--canvas-bg:#f8faff;--canvas-dot:#d8e0ed;--surface:#ffffff;--surface-raised:#f5f8fd;--surface-input:#ffffff;--border-soft:#d7e0ed;--node-bg:linear-gradient(145deg,#ffffff,#f0f5fc);--node-text:#18283f;--node-muted:#64748b;--wire-label-bg:#f8faff;background:radial-gradient(ellipse at 40% -20%,#e3ecff 0,transparent 50%),var(--bg)}
-body[data-theme="light"] .topbar{background:#ffffffdd;border-bottom-color:var(--line)}body[data-theme="light"] .sidebar,body[data-theme="light"] .rightbar{background:var(--surface)}body[data-theme="light"] .canvas-wrap{background-color:var(--canvas-bg);background-image:radial-gradient(var(--canvas-dot) 1px,transparent 1px)}body[data-theme="light"] button{background:#f4f7fc;color:var(--text);border-color:var(--line)}body[data-theme="light"] button:hover{background:#e8effa;border-color:#9bb4d8}body[data-theme="light"] button.primary{background:linear-gradient(135deg,#2563eb,#6558e8);color:#fff;border-color:transparent}body[data-theme="light"] .project-name{color:var(--text)}body[data-theme="light"] .project-name input:focus{background:#f2f6fc}body[data-theme="light"] .search,body[data-theme="light"] .field input,body[data-theme="light"] .field select,body[data-theme="light"] .field textarea{background:var(--surface-input);color:var(--text);border-color:var(--border-soft)}body[data-theme="light"] .palette-item,body[data-theme="light"] .sidebar-note,body[data-theme="light"] .connection-item{background:var(--surface-raised);border-color:var(--border-soft);color:var(--text)}body[data-theme="light"] .palette-item span:last-child,body[data-theme="light"] .sidebar-note strong{color:#334155}body[data-theme="light"] .picon{background:#e4edfc;color:#2563eb}body[data-theme="light"] .pill{background:#ffffffed;border-color:#d7e0ed;color:#52647d}body[data-theme="light"] .pill strong{color:#24364f}body[data-theme="light"] .node{background:var(--node-bg);border-color:#c4d0e0;box-shadow:0 8px 22px #1e3a5f12}body[data-theme="light"] .node .node-title{color:var(--node-text)}body[data-theme="light"] .node .node-sub{color:var(--node-muted)}body[data-theme="light"] .node .node-icon{background:#e3edfc;color:#2563eb}body[data-theme="light"] .node[data-kind="router"] .node-icon{background:#dff7fb;color:#087e96}body[data-theme="light"] .node[data-kind="server"] .node-icon{background:#dff8ed;color:#087f5b}body[data-theme="light"] .node[data-kind="pc"] .node-icon{background:#eee7ff;color:#7048c8}body[data-theme="light"] .node[data-kind="camera"] .node-icon{background:#fff0d9;color:#a65a00}body[data-theme="light"] .node[data-kind="phone"] .node-icon{background:#ffe4ef;color:#be185d}body[data-theme="light"] .wire{stroke:#8a9bb5}body[data-theme="light"] .wire-label{fill:#334155;stroke:var(--wire-label-bg)}body[data-theme="light"] .zone{border-color:#a9bad1;background:#dbe7f633}body[data-theme="light"] .zone-title{background:#f8faff;color:#52647d;border-color:#ccd7e6}body[data-theme="light"] .empty-hint{color:#718198}body[data-theme="light"] .empty-hint strong{color:#334155}body[data-theme="light"] .field label{color:#52647d}body[data-theme="light"] .modal{background:#fff;border-color:#d7e0ed}body[data-theme="light"] .modal-head,body[data-theme="light"] .modal-foot{border-color:#e1e7f0}body[data-theme="light"] .modal-body p{color:#52647d}body[data-theme="light"] .modal textarea{background:#f7f9fd;color:#26364e;border-color:#d7e0ed}body[data-theme="light"] .kbd{color:#52647d;border-color:#c5d0df}body[data-theme="light"] .divider{background:#e0e7f0}body[data-theme="light"] .dot{box-shadow:none}
-.canvas-viewport{overflow:hidden;touch-action:none;overscroll-behavior:contain}.canvas{transform-origin:0 0;will-change:transform}.canvas-wrap.space-pan,.canvas-wrap.space-pan *{cursor:grab!important}.canvas-wrap.is-panning,.canvas-wrap.is-panning *{cursor:grabbing!important}.canvas-wrap{background-position:var(--grid-x,0px) var(--grid-y,0px)}#themeToggle{white-space:nowrap}
-@media(max-width:650px){.bottom-hint .pill:nth-child(2){display:none}#themeToggle{font-size:12px}.top-actions #themeToggle{padding:8px}}
-/* Interactive network areas */
-.zone{pointer-events:auto;z-index:1;box-sizing:border-box;border:1.5px dashed var(--zone-border,#526987);background:var(--zone-fill,#15223a35);transition:border-color .12s,background .12s}
-.zone.selected{border:2px solid #6ea8fe;background:color-mix(in srgb, #6ea8fe 7%, transparent);box-shadow:0 0 0 2px #6ea8fe1a}
-.zone-title{top:-13px;left:16px;cursor:move;user-select:none;touch-action:none;white-space:nowrap;max-width:calc(100% - 34px);overflow:hidden;text-overflow:ellipsis}
-.zone.selected .zone-title{border-color:#6ea8fe;color:var(--text)}
-.selection-box{position:absolute;border:1px solid #6ea8fe;background:#6ea8fe24;border-radius:4px;pointer-events:none;z-index:8;display:none}.node.multi-selected{border-color:#a78bfa!important;box-shadow:0 0 0 4px #a78bfa88,0 0 0 8px #a78bfa25,0 12px 30px #02061788;filter:saturate(1.2)}.zone.multi-selected{border:3px solid #a78bfa!important;background:#a78bfa20!important;box-shadow:inset 0 0 0 2px #a78bfa55,0 0 0 4px #a78bfa45;z-index:2}.node.selected{outline:2px solid #60a5fa;outline-offset:2px}.zone-resize{position:absolute;right:-1px;bottom:-1px;width:18px;height:18px;border:0;border-radius:5px 0 18px 0;background:#6ea8fe;cursor:nwse-resize;opacity:0;pointer-events:none;touch-action:none}
-.zone.selected .zone-resize{opacity:1;pointer-events:auto}
-.zone-resize:after{content:"";position:absolute;right:4px;bottom:4px;width:7px;height:7px;border-right:2px solid white;border-bottom:2px solid white}
-.zone-size{font-size:10px;color:var(--muted);margin-top:-6px;margin-bottom:12px}
-body[data-theme="light"] .zone{--zone-border:#9bacc3;--zone-fill:#dbe7f633}
-body[data-theme="light"] .zone.selected{background:#2563eb0d;border-color:#2563eb}
-
-
-
-.wire-label{pointer-events:all;cursor:text;user-select:none}.wire-label:hover{fill:var(--cyan);stroke-width:6px}.wire-label-edit{position:absolute;z-index:8;min-width:90px;max-width:260px;width:160px;padding:5px 8px;border:1px solid var(--cyan);border-radius:7px;background:var(--surface-raised,#121d31);color:var(--text,#e8eefb);box-shadow:0 0 0 3px #56d8e833;font:12px/1.3 inherit;text-align:center;outline:none;transform:translate(-50%,-100%)}
-
-/* v1.16 multi-select, copy/paste and duplicate tools */
-.topbar{gap:clamp(8px,1.1vw,16px);padding:0 clamp(10px,1.4vw,20px)}.brand{min-width:170px;flex-shrink:0}.project-name{min-width:0;flex:0 1 260px}.project-name input{width:100%;min-width:90px}.top-actions{gap:7px;min-width:0}.status{white-space:nowrap;max-width:190px;overflow:hidden}.status span:last-child{overflow:hidden;text-overflow:ellipsis}.theme-toggle-top{display:flex;align-items:center;gap:7px;min-height:38px;padding:8px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface-raised,#121d31);color:var(--text);font-size:12px;font-weight:650;white-space:nowrap;flex-shrink:0}.theme-toggle-top:hover{border-color:#7096d6;background:#1c2d49}.theme-toggle-top span{display:inline}.top-menu,.account-menu{position:relative;flex-shrink:0}.top-menu>summary,.account-menu>summary{list-style:none;display:flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:8px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface-raised,#121d31);color:var(--text);font-size:12px;font-weight:650;cursor:pointer;user-select:none;white-space:nowrap}.top-menu>summary::-webkit-details-marker,.account-menu>summary::-webkit-details-marker{display:none}.top-menu[open]>summary,.account-menu[open]>summary,.top-menu>summary:hover,.account-menu>summary:hover{border-color:#7096d6;background:#1c2d49}.menu-symbol{font-size:15px}.menu-caret,.account-caret{color:var(--muted);font-size:13px}.menu-popover{position:absolute;right:0;top:calc(100% + 8px);min-width:230px;padding:8px;border:1px solid var(--line);border-radius:13px;background:var(--surface,#0e1628);box-shadow:0 18px 45px #02061766;z-index:30;display:flex;flex-direction:column;gap:3px}.menu-heading{padding:7px 9px 5px;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.9px;text-transform:uppercase}.menu-item{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--text);text-align:left;font-size:12px;white-space:nowrap}.menu-item:hover{background:var(--panel2);border-color:var(--line)}.menu-item span{flex:1}.menu-item.active{background:#315da3;border-color:#8bb5ff;color:#fff}.menu-item kbd{font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:2px 4px}.menu-separator{height:1px;background:var(--line);margin:5px 2px}.menu-note{padding:7px 9px;color:var(--muted);font-size:11px;line-height:1.5;white-space:normal}.account-menu>summary{width:43px;height:43px;padding:4px;gap:1px;border-radius:13px}.account-avatar{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:linear-gradient(145deg,#477ef0,#7b61e8);color:#fff;font-size:17px;font-weight:750}.account-caret{font-size:10px}.account-popover{min-width:250px}.account-identity{display:flex;align-items:center;gap:11px;padding:9px}.account-identity>div{min-width:0}.account-identity strong{display:block;max-width:190px;overflow-wrap:anywhere;font-size:12px;color:var(--text)}.account-identity small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.account-avatar.large{width:38px;height:38px;flex-shrink:0}.danger-item{color:#ff9aab}.menu-save{color:#8cb8ff}.account-badge{display:block;white-space:normal}.top-actions #saveBtn{min-width:0;padding:9px 10px;white-space:nowrap;font-size:12px;display:flex;align-items:center;justify-content:flex-start}.account-menu .menu-popover{right:0}.viewer #adminMenu{display:none!important}
-body[data-theme="light"] .top-menu>summary,body[data-theme="light"] .account-menu>summary{background:#f7f9fd}body[data-theme="light"] .top-menu[open]>summary,body[data-theme="light"] .account-menu[open]>summary{background:#eaf0fa}
-@media(max-width:1050px){.brand{min-width:140px}.brand small{display:none}.project-name{flex-basis:170px}.status{max-width:120px}.top-menu>summary{padding:8px}.top-menu>summary>span:nth-child(2){display:none}}
-@media(max-width:760px){.app{grid-template-rows:58px 1fr}.topbar{gap:6px;padding:0 8px}.brand{min-width:auto;gap:7px}.brand .logo{width:32px;height:32px}.brand h1{font-size:13px}.project-name{flex:1 1 90px}.project-name svg{display:none}.project-name input{padding:6px;font-size:11px}.top-actions{gap:4px}.status{display:none}.top-menu>summary{min-width:34px;min-height:35px;padding:6px;gap:3px}.theme-toggle-top{min-height:35px;padding:7px 8px}.theme-toggle-top .theme-toggle-label{display:none}.top-menu>summary .menu-symbol{font-size:14px}.top-menu>summary .menu-caret{display:none}.account-menu>summary{width:36px;height:36px;min-height:36px}.account-avatar{width:27px;height:27px}.account-caret{display:none}.top-actions #saveBtn{min-width:0;padding:9px 10px}.menu-popover{position:fixed;top:56px;right:8px;max-width:calc(100vw - 16px)}}
-
-
-/* v1.18 context menu and editor history */
-.context-menu{position:fixed;z-index:1000;display:none;min-width:210px;padding:6px;border:1px solid #344764;border-radius:12px;background:#101a2df5;box-shadow:0 18px 50px #0008;backdrop-filter:blur(14px)}.context-menu.open{display:block}.context-menu button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:22px;padding:9px 10px;border:0;background:transparent;border-radius:7px;text-align:left;font-size:12px;white-space:nowrap}.context-menu button:hover{background:#263957}.context-menu button span{color:#8fa2c1;font-size:10px}.context-menu .context-sep{height:1px;background:#293953;margin:5px 3px}.context-menu button.context-danger{color:#ff9aab}.context-menu button:disabled{opacity:.35;cursor:not-allowed}.context-menu .context-wire-action,.context-menu .context-wire-sep{display:none}.context-menu.has-wire .context-wire-action{display:flex}.context-menu.has-wire .context-wire-sep{display:block}.context-menu .context-wire-action{color:#92f3ff;font-weight:700}.context-menu.has-wire .context-wire-action:hover{background:#16364a}
-
-.snap-toggle.active{background:#315da3;border-color:#8bb5ff;color:#fff}.alignment-guide{position:absolute;z-index:4;pointer-events:none;background:#ff5fd2;box-shadow:0 0 5px #ff5fd288}.alignment-guide.vertical{width:1px}.alignment-guide.horizontal{height:1px}.node .node-port{position:absolute;width:8px;height:8px;border-radius:50%;background:#e9fbff;border:2px solid #0891b2;box-shadow:0 0 0 2px #38e8ff33;z-index:4;opacity:0;pointer-events:none;transition:opacity .12s}.node:hover .node-port,.node.selected .node-port,.connect-mode .node .node-port{opacity:1}.node .node-port.port-top{top:-5px;left:calc(50% - 4px)}.node .node-port.port-right{right:-5px;top:calc(50% - 4px)}.node .node-port.port-bottom{bottom:-5px;left:calc(50% - 4px)}.node .node-port.port-left{left:-5px;top:calc(50% - 4px)}
-.node-resize-handle{padding:0!important;min-width:22px!important;min-height:22px!important;border-radius:5px!important;z-index:50!important;touch-action:none!important;cursor:crosshair!important}.node-resize-handle:active{cursor:crosshair;background:#38e8ff!important;transform:none}.node{touch-action:pan-x pan-y}.node-resize-handle:focus{outline:2px solid #38e8ff;outline-offset:2px}
-
-/* Consolidated canvas panel toggles & mobile rightbar drawer */
-.canvas-panel-toggle{
-  width:42px;height:42px;min-width:42px;
-  padding:0;gap:0;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;
-  border:1px solid #354968;border-radius:12px;
-  background:rgba(14,24,42,.92);color:#c5d5ef;
-  box-shadow:0 5px 16px rgba(0,0,0,.24);backdrop-filter:blur(12px);
-  white-space:nowrap;transition:background .16s,border-color .16s,transform .16s;
-}
-.canvas-panel-toggle .toggle-label,.canvas-panel-toggle .chev{display:none}
-.canvas-panel-toggle .toggle-icon{font-size:17px;line-height:1}
-.canvas-panel-toggle.right{right:12px;left:auto;top:50%;transform:translateY(-50%)}
-.canvas-panel-toggle.right:hover{background:rgba(29,48,78,.97);border-color:#7397d0;color:#fff;transform:translateY(-50%) scale(1.04)}
-#canvasToggleDevices.canvas-panel-toggle.left{
-  left:16px;right:auto;top:var(--device-toggle-top,280px);
-  transform:none;margin:0;
-}
-#canvasToggleDevices.canvas-panel-toggle.left:hover{transform:translateY(-1px);background:rgba(29,48,78,.97);border-color:#7397d0;color:#fff}
-.canvas-panel-toggle.active{background:rgba(43,86,145,.94);border-color:#77a9f8;color:#fff}
-.canvas-panel-toggle:focus-visible{outline:2px solid #82cfff;outline-offset:3px}
-@media(max-width:700px){
-  .canvas-panel-toggle.right{right:8px;width:38px;min-width:38px;height:38px}
-  #canvasToggleDevices.canvas-panel-toggle.left{left:16px;width:42px;min-width:42px;height:42px}
-}
-@media(max-width:1000px){
-  .workspace.show-props-drawer .rightbar{
-    display:block;position:fixed;right:0;top:68px;bottom:0;
-    width:290px;max-width:85vw;z-index:80;
-    background:var(--surface);box-shadow:-8px 0 24px rgba(0,0,0,.45);
-    overflow-y:auto;
-  }
-}
-
-</style>
+<link rel="stylesheet" href="assets/css/app.css">
 </head>
 <body>
 <div class="app">
 <header class="topbar">
- <div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M10.5 7 6.5 15.5M13.5 7l4 8.5M7.5 18h9"/></svg></div><div><h1>NetCanvas</h1><small>Network topology studio</small></div></div>
- <div class="project-name"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10l2 2h6.5A1.5 1.5 0 0 1 20 7.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"/></svg><input id="projectName" value="Office Network — Main" aria-label="Nama proyek"></div>
- <div class="top-actions">
-  <div class="status"><span class="dot"></span><span id="saveStatus">Perubahan tersimpan lokal</span></div>
-  <details class="top-menu"><summary><span class="menu-symbol">▤</span><span>Tampilan</span><span class="menu-caret">⌄</span></summary><div class="menu-popover"><div class="menu-heading">Workspace</div><button type="button" class="menu-item" id="toggleDevices" title="Tampilkan/sembunyikan panel perangkat" aria-pressed="false">☷ <span>Panel perangkat</span></button><button type="button" class="menu-item" id="toggleProperties" title="Tampilkan/sembunyikan properti objek" aria-pressed="false">▤ <span>Panel properti</span></button><div class="menu-note">Panel dapat disembunyikan secara terpisah. Canvas tetap terlihat dan melebar mengikuti ruang yang tersedia.</div></div></details>
-  <button type="button" class="theme-toggle-top" id="themeToggle" title="Ganti tema" aria-label="Ganti mode terang atau gelap">☀️ <span class="theme-toggle-label">Light mode</span></button>
-  <details class="top-menu"><summary><span class="menu-symbol">▣</span><span>Proyek</span><span class="menu-caret">⌄</span></summary><div class="menu-popover"><div class="menu-heading">Kelola proyek</div><button type="button" class="menu-item" id="projectsBtn">▤ <span>Buka proyek</span></button><button type="button" class="menu-item hide-mobile" id="newBtn">＋ <span>Proyek baru</span></button><button type="button" class="menu-item" id="importBtn">⇧ <span>Import diagram</span></button><button type="button" class="menu-item" id="exportBtn">⇩ <span>Ekspor diagram</span></button><div class="menu-separator"></div><button class="menu-item menu-save" id="saveBtn">✓ <span>Simpan perubahan</span><kbd>Ctrl S</kbd></button></div></details>
-  <details class="account-menu" id="accountMenu"><summary id="accountMenuTrigger" title="Akun dan pengaturan" aria-label="Akun dan pengaturan"><span class="account-avatar" id="accountAvatar">♙</span><span class="account-caret">⌄</span></summary><div class="menu-popover account-popover"><div class="account-identity"><span class="account-avatar large" id="accountAvatarLarge">♙</span><div><strong id="accountBadge" class="account-badge"></strong><small id="accountRoleHint">Akun NetCanvas</small></div></div><div class="menu-separator"></div><button type="button" class="menu-item" id="usersBtn" style="display:none">♙ <span>Kelola pengguna</span></button><div class="menu-separator" id="accountAdminSeparator" style="display:none"></div><button class="menu-item danger-item" id="logoutBtn" style="display:none">↪ <span>Keluar</span></button></div></details>
- </div>
+  <div class="brand">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" aria-hidden="true">
+        <circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/>
+        <path d="M10.5 7 6.5 15.5M13.5 7l4 8.5M7.5 18h9"/>
+      </svg>
+    </div>
+    <div>
+      <h1>NetCanvas <span class="version-pill" id="appVersionPill">v2.0</span></h1>
+      <small>Network Topology Studio</small>
+    </div>
+  </div>
+
+  <div class="project-name">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+      <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10l2 2h6.5A1.5 1.5 0 0 1 20 7.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"/>
+    </svg>
+    <input id="projectName" value="Office Network — Main" aria-label="Nama proyek">
+    <span class="project-ver-badge" id="projectVerBadge" title="Versi proyek di server">v1</span>
+  </div>
+
+  <div class="presence-bar" id="presenceBar" aria-label="Kolaborator aktif"></div>
+
+  <div class="top-actions">
+    <div class="status"><span class="dot" id="saveDot"></span><span id="saveStatus">Menghubungkan…</span></div>
+
+    <details class="top-menu">
+      <summary><span class="menu-symbol">▤</span><span>Tampilan</span><span class="menu-caret">⌄</span></summary>
+      <div class="menu-popover">
+        <div class="menu-heading">Panel Workspace</div>
+        <button type="button" class="menu-item" id="toggleDevices" aria-pressed="false">☷ <span>Panel perangkat</span></button>
+        <button type="button" class="menu-item" id="toggleProperties" aria-pressed="false">▤ <span>Panel properti</span></button>
+        <div class="menu-separator"></div>
+        <div class="menu-heading">Layer Topologi</div>
+        <label class="layer-check"><input type="checkbox" data-layer="physical" checked> Port &amp; Media Kabel (L1)</label>
+        <label class="layer-check"><input type="checkbox" data-layer="logical" checked> IP / Subnet Badge (L3)</label>
+        <label class="layer-check"><input type="checkbox" data-layer="vlan" checked> VLAN Tag (L2)</label>
+        <label class="layer-check"><input type="checkbox" data-layer="zones" checked> Area / Zona</label>
+        <label class="layer-check"><input type="checkbox" data-layer="annotations" checked> Anotasi Bebas</label>
+      </div>
+    </details>
+
+    <button type="button" class="theme-toggle-top" id="themeToggle" title="Ganti tema" aria-label="Ganti mode terang atau gelap">
+      ☀️ <span class="theme-toggle-label">Light mode</span>
+    </button>
+
+    <details class="top-menu">
+      <summary><span class="menu-symbol">▣</span><span>Proyek</span><span class="menu-caret">⌄</span></summary>
+      <div class="menu-popover">
+        <div class="menu-heading">Kelola Proyek</div>
+        <button type="button" class="menu-item" id="projectsBtn">▤ <span>Buka / Cari proyek</span></button>
+        <button type="button" class="menu-item hide-mobile" id="newBtn">＋ <span>Proyek baru</span></button>
+        <button type="button" class="menu-item" id="templatesBtn">❖ <span>Buat dari Template</span></button>
+        <button type="button" class="menu-item" id="projectMetaBtn">✎ <span>Info, Folder &amp; Tag</span></button>
+        <div class="menu-separator"></div>
+        <div class="menu-heading">Versi &amp; Pertukaran Data</div>
+        <button type="button" class="menu-item" id="versionsBtn">◷ <span>Riwayat Versi</span></button>
+        <button type="button" class="menu-item" id="createSnapshotBtn">⚑ <span>Simpan Snapshot Versi</span></button>
+        <button type="button" class="menu-item" id="importBtn">⇧ <span>Import Mermaid / JSON</span></button>
+        <button type="button" class="menu-item" id="exportBtn">⇩ <span>Ekspor (SVG/PNG/PDF/BOM)</span></button>
+        <div class="menu-separator"></div>
+        <button type="button" class="menu-item menu-save" id="saveBtn">✓ <span>Simpan perubahan</span><kbd>Ctrl S</kbd></button>
+      </div>
+    </details>
+
+    <details class="account-menu" id="accountMenu">
+      <summary id="accountMenuTrigger" title="Akun dan pengaturan" aria-label="Akun dan pengaturan">
+        <span class="account-avatar" id="accountAvatar">U</span><span class="account-caret">⌄</span>
+      </summary>
+      <div class="menu-popover account-popover">
+        <div class="account-identity">
+          <span class="account-avatar large" id="accountAvatarLarge">U</span>
+          <div><strong id="accountBadge" class="account-badge"></strong><small id="accountRoleHint">Akun NetCanvas</small></div>
+        </div>
+        <div class="menu-separator"></div>
+        <button type="button" class="menu-item" id="changePassMenuBtn" style="display:none">🔑 <span>Ganti password saya</span></button>
+        <button type="button" class="menu-item" id="usersBtn" style="display:none">♙ <span>Kelola pengguna</span></button>
+        <button type="button" class="menu-item" id="auditsMenuBtn" style="display:none">☰ <span>Log Audit Keamanan</span></button>
+        <div class="menu-separator" id="accountAdminSeparator" style="display:none"></div>
+        <button type="button" class="menu-item danger-item" id="logoutBtn" style="display:none">↪ <span>Keluar</span></button>
+      </div>
+    </details>
+  </div>
 </header>
+
 <div class="workspace">
- <aside class="sidebar"><div class="section-title">Perangkat</div><input class="search" id="paletteSearch" placeholder="Cari perangkat…">
-  <div class="palette" id="palette">
-   <div class="palette-item" draggable="true" data-kind="isp" data-title="Internet / ISP"><span class="picon" data-icon="cloud"></span><span>Internet / ISP</span></div>
-   <div class="palette-item" draggable="true" data-kind="router" data-title="Router"><span class="picon" data-icon="router"></span><span>Router</span></div>
-   <div class="palette-item" draggable="true" data-kind="firewall" data-title="Firewall"><span class="picon" data-icon="shield"></span><span>Firewall</span></div>
-   <div class="palette-item" draggable="true" data-kind="switch" data-title="Switch"><span class="picon" data-icon="switch"></span><span>Switch</span></div>
-   <div class="palette-item" draggable="true" data-kind="server" data-title="Server"><span class="picon" data-icon="server"></span><span>Server</span></div>
-   <div class="palette-item" draggable="true" data-kind="pc" data-title="PC / Laptop"><span class="picon" data-icon="monitor"></span><span>PC / Laptop</span></div>
-   <div class="palette-item" draggable="true" data-kind="wifi" data-title="Access Point"><span class="picon" data-icon="wifi"></span><span>Access Point</span></div>
-   <div class="palette-item" draggable="true" data-kind="camera" data-title="IP Camera"><span class="picon" data-icon="camera"></span><span>IP Camera</span></div>
-   <div class="palette-item" draggable="true" data-kind="phone" data-title="IP Phone / PBX"><span class="picon" data-icon="phone"></span><span>IP Phone / PBX</span></div>
-   <div class="palette-item" draggable="true" data-kind="generic" data-title="Perangkat lain"><span class="picon" data-icon="box"></span><span>Perangkat lain</span></div>
-  </div>
-  <div class="sidebar-note"><strong>Tips cepat</strong>Tarik perangkat dari panel kiri ke posisi yang diinginkan pada canvas, atau klik untuk menambahkannya di tengah. Gunakan Shift+klik atau blok area untuk memilih beberapa objek, Ctrl+C/V untuk salin/tempel, dan Ctrl+D untuk duplikasi. Pilih perangkat untuk mengubah nama dan detailnya. Snap ke grid dan panduan alignment dapat diaktifkan dari toolbar canvas. Titik koneksi otomatis menempel pada tepi perangkat. Gunakan tombol <b>Hubungkan</b> untuk membuat jalur koneksi. Pilih coretan untuk mengubah warna, ketebalan, ukuran, atau membuat duplikat.</div>
-  <div class="divider"></div><div class="section-title">Kanvas</div><button id="fitBtn" style="width:100%;margin-bottom:8px">⌗ Sesuaikan tampilan</button><button id="connectModeBtn" style="width:100%;margin-bottom:8px">↗ Mode hubungkan</button><button id="addZoneBtn" style="width:100%">▱ Tambah area</button>
- </aside>
- <main class="canvas-wrap" id="canvasWrap">
-  <button type="button" class="canvas-panel-toggle left icon-only" id="canvasToggleDevices" title="Sembunyikan panel perangkat" aria-label="Tampilkan atau sembunyikan panel perangkat"><span class="toggle-icon" aria-hidden="true">▤</span><span class="toggle-label" id="canvasDevicesLabel">Perangkat</span></button>
-  <button type="button" class="canvas-panel-toggle right icon-only" id="canvasToggleProperties" title="Sembunyikan panel properti" aria-label="Tampilkan atau sembunyikan panel properti"><span class="toggle-icon" aria-hidden="true">⚙</span><span class="toggle-label" id="canvasPropertiesLabel">Properti</span></button>
-  <div class="canvas-toolbar"><div class="pill"><span class="dot"></span><strong id="nodeCount">0 perangkat</strong><span>·</span><span id="linkCount">0 koneksi</span></div><div class="toolbar-spacer"></div><button class="icon-btn" id="zoomOut" title="Perkecil">−</button><div class="pill" id="zoomLabel">100%</div><button class="icon-btn" id="zoomIn" title="Perbesar">+</button><button class="icon-btn" id="zoomFit" title="Sesuaikan kanvas">⌗</button><button class="icon-btn snap-toggle active" id="snapToggleBtn" title="Snap ke grid aktif/nonaktif">▦</button><button class="icon-btn snap-toggle active" id="guidesToggleBtn" title="Panduan alignment aktif/nonaktif">⌖</button></div>
-  <div class="floating-tools" aria-label="Alat kanvas">
-   <button id="toolSelect" class="active" title="Pilih / blok (V)">↖</button>
-   <button id="toolConnect" title="Tambah koneksi (C)">⤳</button>
-   <button id="toolFreehand" title="Oret bebas (D)">✎</button>
-   <button id="toolEraser" title="Eraser: hapus coretan bebas (E)" aria-label="Eraser"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:23px;height:23px"><path d="m7.5 5.5 11 11a2.1 2.1 0 0 1 0 3l-.5.5H10l-5.5-5.5a2.1 2.1 0 0 1 0-3z"/><path d="m7 17 7-7M13 20h7"/><path d="m15.5 3.5 1.5-1 2.5 2.5-1 1.5" opacity=".8"/></svg></button>
-  </div>
-  <div class="canvas-viewport" id="viewport"><div class="canvas" id="canvas"><svg class="wires" id="wires"></svg><div id="zones"></div><div id="nodes"></div><svg class="wire-controls" id="wireControls" aria-label="Kontrol koneksi"></svg></div></div>
- </main>
- <aside class="rightbar"><div class="section-title">Properti objek</div><div id="properties"><div class="prop-empty">Pilih perangkat di kanvas untuk mengedit nama, IP address, kategori, dan catatan.</div></div><div class="divider"></div><div class="section-title">Koneksi</div><div id="connections"><div class="prop-empty">Belum ada koneksi.</div></div><button id="addConnectionBtn" style="width:100%;margin-top:5px">＋ Tambah koneksi</button></aside>
-</div></div>
-<div class="modal-backdrop" id="importModal" role="dialog" aria-modal="true" aria-labelledby="importModalTitle"><div class="modal"><div class="modal-head"><h2 id="importModalTitle">Import topologi Mermaid</h2><button class="ghost" data-close="importModal" aria-label="Tutup">✕</button></div><div class="modal-body"><p>Tempel kode Mermaid seperti isi file <b>tp.js</b>. NetCanvas akan membaca node, subgraph/area, koneksi, dan label port yang dikenali. Posisi awal dibuat otomatis dan bisa Anda atur manual setelah import.</p><textarea id="mermaidInput" spellcheck="false" placeholder="graph TD&#10;  ISP[Internet / ISP] --- Router[MikroTik]&#10;  Router --- Switch[Switch]" ></textarea></div><div class="modal-foot"><button id="loadSampleBtn">Muat contoh file tp.js</button><div class="right"><button data-close="importModal">Batal</button><button class="primary" id="runImportBtn">Import topologi</button></div></div></div></div>
-<div class="modal-backdrop" id="exportModal" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle"><div class="modal"><div class="modal-head"><h2 id="exportModalTitle">Ekspor proyek</h2><button class="ghost" data-close="exportModal" aria-label="Tutup">✕</button></div><div class="modal-body"><p>Simpan proyek sebagai JSON agar posisi, perangkat, area, dan koneksi dapat dibuka kembali. Anda juga bisa mengekspor data koneksi sebagai Mermaid.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="primary" id="downloadJsonBtn">⇩ Download proyek JSON</button><button id="downloadMermaidBtn">⇩ Download Mermaid .mmd</button><button id="downloadSvgBtn">⇩ Download diagram SVG</button></div><p style="margin-top:14px">Untuk membuka proyek JSON, klik tombol <b>Import</b> di bagian atas lalu gunakan pilihan import proyek JSON.</p><textarea id="exportText" spellcheck="false" style="height:170px;margin-top:4px" readonly></textarea></div><div class="modal-foot"><button data-close="exportModal">Tutup</button><div class="right"><button id="copyExportBtn">Salin teks</button></div></div></div></div>
-<div class="context-menu" id="canvasContextMenu" role="menu" aria-label="Menu konteks canvas"><button data-context-action="tidy-wire" class="context-wire-action" role="menuitem">✦ Rapikan garis <span>Rute siku</span></button><div class="context-sep context-wire-sep"></div><button data-context-action="undo" role="menuitem">↶ Undo <span>Ctrl+Z</span></button><button data-context-action="redo" role="menuitem">↷ Redo <span>Ctrl+Y</span></button><div class="context-sep"></div><button data-context-action="copy" role="menuitem">⧉ Salin <span>Ctrl+C</span></button><button data-context-action="paste" role="menuitem">▣ Tempel <span>Ctrl+V</span></button><button data-context-action="duplicate" role="menuitem">⧠ Duplikasi <span>Ctrl+D</span></button><div class="context-sep"></div><button data-context-action="delete" class="context-danger" role="menuitem">⌫ Hapus pilihan <span>Del</span></button></div><div class="toast" id="toast"></div>
-<script>
-const NETCANVAS_VERSION = '1.22.0';
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const ICONS={cloud:'<path d="M20 16.2A4.5 4.5 0 0 0 17 8h-1.1A6 6 0 1 0 4 14.3"/><path d="M8 16h8a3 3 0 0 0 0-6h-.5"/>',router:'<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 11h.01M10 11h.01M14 13h3M12 4v3M8 20h8"/>',shield:'<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/>',switch:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h.01M10 9h.01M13 9h.01M16 9h.01M7 15h10M12 12v3"/>',server:'<rect x="4" y="3" width="16" height="8" rx="2"/><rect x="4" y="13" width="16" height="8" rx="2"/><path d="M8 7h.01M8 17h.01M12 7h4M12 17h4"/>',monitor:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',wifi:'<path d="M5 12.5a11 11 0 0 1 14 0M8 15.5a6.5 6.5 0 0 1 8 0M11 18.5a2 2 0 0 1 2 0"/><circle cx="12" cy="21" r=".5"/>',camera:'<path d="M4 7h3l2-2h6l2 2h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.5"/>',phone:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M10 5h4M11 18h2"/>',box:'<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 8 9 5 9-5M3 8v9l9 5 9-5V8M12 13v9"/>',network:'<circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M10.5 7 6.5 15.5M13.5 7l4 8.5M7.5 18h9"/>',trash:'<path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/>',link:'<path d="M10 13a5 5 0 0 0 7.1 0l3-3A5 5 0 0 0 13 2.9l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.1 0l-3 3A5 5 0 0 0 11 21.1l1.7-1.7"/>'};
-function icon(name){
-  if(!Object.prototype.hasOwnProperty.call(ICONS, name)) return '';
-  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
-}
-$$('[data-icon]').forEach(e=>e.innerHTML=icon(e.dataset.icon));
-const SAMPLE=`graph TD
-    subgraph Z1["ISP & Cloud"]
-        ISP_AST["ISP Astinet<br/>(Modem RWF02)"]
-        ISP_MEL["ISP Melsa<br/>(Modem RWF03)"]
-    end
-    subgraph Z2["Core Network (Area PABX)"]
-        MK["Mikrotik Router RO1<br/>(Core Gateway)"]
-        CCTV_R["CCTV Router RWF01<br/>(WAN/Input)"]
-    end
-    subgraph Z3["Office Network (Wall PABX)"]
-        SH01["Switch Hub 1 SH01"]
-        SRV["Ruang Server<br/>(Main Server)"]
-        PC_DEPAN["PC Depan"]
-        PC_ACC["PC Accounting"]
-        PC_GUD["PC Gudang"]
-    end
-    subgraph Z4["Telephony / PABX System"]
-        SH02["Switch Hub 2 SH02<br/>(Isolated Telephony)"]
-        IP_PH["IP Phone MNUS"]
-        IP_PBX["IP PABX"]
-        IP_CAM1["IP Camera 1"]
-        IP_CAM2["IP Camera 2"]
-    end
-    ISP_AST ---|"WAN Port 5"| MK
-    ISP_MEL ---|"WAN Port 3"| MK
-    MK ---|"Port 1"| SH01
-    MK ---|"Port 2"| CCTV_R
-    MK ---|"Port 4"| SRV
-    SH01 ---|"Port 2 (Uplink)"| SRV
-    SH01 ---|"Port 4"| PC_DEPAN
-    SH01 ---|"Port 5"| PC_ACC
-    SH01 ---|"Port 6"| PC_GUD
-    CCTV_R ---|"Port 1"| IP_CAM1
-    CCTV_R ---|"Port 2"| IP_CAM2
-    SH02 ---|"Port 1"| IP_PH
-    SH02 ---|"Port 2"| IP_PBX`;
-let state={nodes:[],links:[],strokes:[],selectedLink:null,selectedLinks:[],selectedStroke:null,selectedStrokes:[],tool:'select',zones:[],selected:null,selectedNodes:[],selectedZones:[],selectedZone:null,connectMode:false,connectFrom:null,zoom:.82,panX:0,panY:0,dirty:false};let snapEnabled=true;let guidesEnabled=true;let seq=1;let undoHistory=[];let redoHistory=[];let lastHistorySnapshot=null;let restoringHistory=false;let historyEditBefore=null;let historyEditTimer=null;let spaceHeld=false;let panSession=null;let selectionSession=null;let suppressCanvasClick=false;let suppressNodeClick=false;let wireEndpointDrag=null;const KINDICON={isp:'cloud',router:'router',firewall:'shield',switch:'switch',server:'server',pc:'monitor',wifi:'wifi',camera:'camera',phone:'phone',generic:'box'};
-function newNode(kind,title,x,y,extra={}){return {id:'n'+(seq++),kind,title,x,y,subtitle:extra.subtitle||'',ip:extra.ip||'',note:extra.note||'',zone:extra.zone||'',color:extra.color||''}}
-function markDirty(){if(!restoringHistory&&!historyEditBefore)recordUndoCheckpoint();state.dirty=true;$('#saveStatus').textContent='Ada perubahan';if(typeof window.scheduleAutoSave==='function')window.scheduleAutoSave();}
-// Group typing/editing in one field into a single undo transaction, rather than one history entry per keystroke.
-document.addEventListener('focusin',e=>{const el=e.target;if(el&&el.matches&&el.matches('input:not([type=button]):not([type=submit]),textarea,select')){clearTimeout(historyEditTimer);historyEditBefore=contentSnapshot();}});
-document.addEventListener('focusout',e=>{const el=e.target;if(!historyEditBefore||!(el&&el.matches&&el.matches('input:not([type=button]):not([type=submit]),textarea,select')))return;const before=historyEditBefore;historyEditTimer=setTimeout(()=>{historyEditBefore=null;const current=contentSnapshot();if(current!==before){undoHistory.push(before);if(undoHistory.length>100)undoHistory.shift();redoHistory=[];lastHistorySnapshot=current;}},0);});
-function contentSnapshot(){return JSON.stringify({projectName:$('#projectName')?.value||'Untitled network',nodes:state.nodes,links:state.links,zones:state.zones,strokes:(state.strokes||[]).map(({d})=>({d}))})}
-function recordUndoCheckpoint(){const current=contentSnapshot();if(lastHistorySnapshot===null){lastHistorySnapshot=current;return}if(current!==lastHistorySnapshot){undoHistory.push(lastHistorySnapshot);if(undoHistory.length>100)undoHistory.shift();redoHistory=[];lastHistorySnapshot=current}}
-function applyHistorySnapshot(snapshot,label){const d=JSON.parse(snapshot);state.nodes=d.nodes||[];state.links=d.links||[];state.zones=d.zones||[];state.strokes=d.strokes||[];state.selectedLink=null;state.selectedLinks=[];state.selectedStroke=null;state.selectedStrokes=[];state.selected=null;state.selectedNodes=[];state.selectedZones=[];state.selectedZone=null;state.connectMode=false;state.connectFrom=null;$('#projectName').value=d.projectName||'Untitled network';seq=Math.max(1,...state.nodes.map(n=>parseInt(String(n.id).replace(/\D/g,''))||0))+1;state.dirty=true;$('#saveStatus').textContent='Ada perubahan';lastHistorySnapshot=snapshot;draw();toast(label)}
-function undoLastChange(){if(historyEditBefore){const before=historyEditBefore;historyEditBefore=null;clearTimeout(historyEditTimer);const current=contentSnapshot();if(current!==before){undoHistory.push(before);if(undoHistory.length>100)undoHistory.shift();redoHistory=[];lastHistorySnapshot=current;}}if(!undoHistory.length){toast('Tidak ada perubahan yang bisa di-undo');return}restoringHistory=true;try{redoHistory.push(contentSnapshot());const previous=undoHistory.pop();applyHistorySnapshot(previous,'Undo berhasil')}catch(err){toast('Undo gagal: riwayat tidak valid')}finally{restoringHistory=false}}
-function redoLastChange(){if(historyEditBefore){const before=historyEditBefore;historyEditBefore=null;clearTimeout(historyEditTimer);const current=contentSnapshot();if(current!==before){undoHistory.push(before);if(undoHistory.length>100)undoHistory.shift();redoHistory=[];lastHistorySnapshot=current;}}if(!redoHistory.length){toast('Tidak ada perubahan yang bisa di-redo');return}restoringHistory=true;try{undoHistory.push(contentSnapshot());const next=redoHistory.pop();applyHistorySnapshot(next,'Redo berhasil')}catch(err){toast('Redo gagal: riwayat tidak valid')}finally{restoringHistory=false}}
-function toast(msg){let t=$('#toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
-function labelText(s){return String(s||'').replace(/<br\s*\/?>/gi,' · ').replace(/&quot;/g,'"').replace(/&amp;/g,'&').replace(/\\n/g,' ').trim()}
-function inferKind(label){let s=label.toLowerCase();if(/isp|internet|astinet|melsa|modem/.test(s))return'isp';if(/mikrotik|router|gateway/.test(s))return'router';if(/switch|hub/.test(s))return'switch';if(/server/.test(s))return'server';if(/pc |pc$|accounting|gudang|laptop|komputer/.test(s))return'pc';if(/camera|cctv|kamera/.test(s))return'camera';if(/phone|pabx|telepon/.test(s))return'phone';if(/firewall/.test(s))return'firewall';if(/access point|wi-?fi|ap\b/.test(s))return'wifi';return'generic'}
-function parseMermaid(src){let nodes=new Map(),links=[],zones=[],currentZone='',zoneByNode={},nodeRe=/^\s*([\w.-]+)\s*(?:\[\[([\s\S]*?)\]\]|\[([\s\S]*?)\]|\(([^\n]*?)\)|\{([^\n]*?)\})\s*$/;let lines=src.split(/\r?\n/);for(let line of lines){let sm=line.match(/^\s*subgraph\s+([\w.-]+)\s*(?:\["?(.+?)"?\])?\s*$/i);if(sm){currentZone=(sm[2]||sm[1]).replace(/["']/g,'');zones.push({id:sm[1],title:currentZone});continue}if(/^\s*end\s*$/i.test(line)){currentZone='';continue}
-// Parse edges, supporting Mermaid edge labels and common line styles.
-let edgeRe=/([\w.-]+)\s*(?:-->|---|==>|-\.->|~~~|---\s*\|\s*"?([^|"\]]+)"?\s*\|\s*---|--\s*\|\s*"?([^|"\]]+)"?\s*\|\s*--|<-->|<-->)/g;let matches=[...line.matchAll(edgeRe)];if(matches.length){let clean=line;let pairs=[];let edgePattern=/([\w.-]+)\s*(?:---|-->|==>|-\.->|~~~|<-->)\s*(?:\|\s*"?([^|]+?)"?\s*\|\s*)?([\w.-]+)/g;for(let m of line.matchAll(edgePattern)){pairs.push({a:m[1],b:m[3],label:(m[2]||'').trim()})}if(pairs.length){pairs.forEach(p=>links.push({from:p.a,to:p.b,label:p.label}));continue}}
-let nm=line.match(/^\s*([\w.-]+)\s*(?:\[\[([\s\S]*?)\]\]|\[([\s\S]*?)\]|\(([^\n]*?)\)|\{([^\n]*?)\})/);if(nm&&!/^subgraph/i.test(line)){let raw=nm[2]||nm[3]||nm[4]||nm[5]||nm[1];let title=labelText(raw).replace(/^['"]|['"]$/g,'');nodes.set(nm[1],{id:nm[1],title,kind:inferKind(title),zone:currentZone});zoneByNode[nm[1]]=currentZone}}
-// Catch edges whose source/target nodes are inline on edge definitions.
-for(let line of lines){let clean=line.trim();if(clean.startsWith('subgraph')||clean==='end'||!/(---|-->|==>|-\.->|<-->)/.test(clean))continue;let parts=[...clean.matchAll(/([\w.-]+)(?:\s*\["?([^\]]+?)"?\])?\s*(---|-->|==>|-\.->|<-->)\s*(?:\|\s*"?([^|]+?)"?\s*\|\s*)?([\w.-]+)(?:\s*\["?([^\]]+?)"?\])?/g)];for(let m of parts){let a=m[1],b=m[5];if(m[2]&&!nodes.has(a))nodes.set(a,{id:a,title:labelText(m[2]),kind:inferKind(m[2]),zone:currentZone});if(m[6]&&!nodes.has(b))nodes.set(b,{id:b,title:labelText(m[6]),kind:inferKind(m[6]),zone:currentZone});if(!links.some(l=>l.from===a&&l.to===b))links.push({from:a,to:b,label:(m[4]||'').trim()})}}
-// Place nodes in loose zone-based columns, then grid within each zone.
-let grouped={};[...nodes.values()].forEach(n=>{let z=n.zone||'Imported devices';(grouped[z]??=[]).push(n)});let outNodes=[],zoneOut=[],col=0;for(let [z,arr] of Object.entries(grouped)){let zx=70+col*320,zy=115;zoneOut.push({id:'z'+col,title:z,x:zx-25,y:zy-45,w:270,h:Math.max(180,Math.ceil(arr.length/2)*145+30)});arr.forEach((n,i)=>outNodes.push({...n,x:zx+(i%2)*130,y:zy+Math.floor(i/2)*145,subtitle:n.kind==='isp'?'Internet uplink':n.kind==='router'?'Network gateway':''}));col++}return {nodes:outNodes,links:links.filter(l=>nodes.has(l.from)&&nodes.has(l.to)),zones:zoneOut}}
-function translateStrokePath(d,dx,dy){const nums=(String(d||'').match(/-?\d+(?:\.\d+)?(?:e[-+]?\d+)?/gi)||[]).map(Number);let out='',i=0;return String(d||'').replace(/-?\d+(?:\.\d+)?(?:e[-+]?\d+)?/gi,()=>{const n=nums[i++];const offset=(i%2===1)?dx:dy;return String(Number((n+offset).toFixed(2)))} )}
-function clamp01(v){return Math.max(0,Math.min(1,Number(v)||0))}
-function endpointSide(anchor){if(!anchor)return null;const x=clamp01(anchor.x),y=clamp01(anchor.y);const ds=[['top',Math.abs(y)],['right',Math.abs(1-x)],['bottom',Math.abs(1-y)],['left',Math.abs(x)]];ds.sort((a,b)=>a[1]-b[1]);return ds[0][0]}
-function endpointVector(side){return side==='top'?{x:0,y:-1}:side==='right'?{x:1,y:0}:side==='bottom'?{x:0,y:1}:{x:-1,y:0}}
-function getDefaultEndpoint(a,b,aw,ah,bw,bh,which){const acx=a.x+aw/2,acy=a.y+ah/2,bcx=b.x+bw/2,bcy=b.y+bh/2,dx=bcx-acx,dy=bcy-acy;if(Math.abs(dx)>=Math.abs(dy)){const dir=dx>=0?1:-1;return which==='from'?{x:acx+dir*aw/2,y:acy,side:dir>0?'right':'left'}:{x:bcx-dir*bw/2,y:bcy,side:dir>0?'left':'right'}}const dir=dy>=0?1:-1;return which==='from'?{x:acx,y:acy+dir*ah/2,side:dir>0?'bottom':'top'}:{x:bcx,y:bcy-dir*bh/2,side:dir>0?'top':'bottom'}}
-function anchorEndpoint(n,w,h,anchor,fallback){if(!anchor||!Number.isFinite(Number(anchor.x))||!Number.isFinite(Number(anchor.y)))return fallback;return{x:n.x+clamp01(anchor.x)*w,y:n.y+clamp01(anchor.y)*h,side:endpointSide(anchor)}}
-function nearestAnchorOnNode(n,w,h,px,py){const candidates=[{side:'top',x:Math.max(n.x,Math.min(n.x+w,px)),y:n.y},{side:'right',x:n.x+w,y:Math.max(n.y,Math.min(n.y+h,py))},{side:'bottom',x:Math.max(n.x,Math.min(n.x+w,px)),y:n.y+h},{side:'left',x:n.x,y:Math.max(n.y,Math.min(n.y+h,py))}];let best=candidates[0],dist=Infinity;for(const c of candidates){const d=Math.hypot(px-c.x,py-c.y);if(d<dist){best=c;dist=d}}return{x:clamp01((best.x-n.x)/w),y:clamp01((best.y-n.y)/h),side:best.side,px:best.x,py:best.y}}
-function connectorGeometry(a,b,aw,ah,bw,bh,link=null){
- const acx=a.x+aw/2,acy=a.y+ah/2,bcx=b.x+bw/2,bcy=b.y+bh/2,dx=bcx-acx,dy=bcy-acy;
- const defA=getDefaultEndpoint(a,b,aw,ah,bw,bh,'from'),defB=getDefaultEndpoint(a,b,aw,ah,bw,bh,'to');
- let A=anchorEndpoint(a,aw,ah,link?.fromAnchor,defA),B=anchorEndpoint(b,bw,bh,link?.toAnchor,defB);
- if(wireEndpointDrag&&wireEndpointDrag.link===link){if(wireEndpointDrag.end==='from')A={...A,x:wireEndpointDrag.x,y:wireEndpointDrag.y};else B={...B,x:wireEndpointDrag.x,y:wireEndpointDrag.y}}
- let {x:ax,y:ay}=A,{x:bx,y:by}=B,autoPoints=[];
- const custom=!!(link?.fromAnchor||link?.toAnchor||(wireEndpointDrag&&wireEndpointDrag.link===link));
- if(!custom){
-  if(Math.abs(dx)>=Math.abs(dy)){let mid=snapEnabled?snapToGrid((ax+bx)/2):(ax+bx)/2;if(Math.abs(bx-ax)<30)mid=(ax+bx)/2;autoPoints=[{x:mid,y:ay},{x:mid,y:by}]}
-  else{let mid=snapEnabled?snapToGrid((ay+by)/2):(ay+by)/2;if(Math.abs(by-ay)<30)mid=(ay+by)/2;autoPoints=[{x:ax,y:mid},{x:bx,y:mid}]}
- }else{
-  const sideA=A.side||defA.side,sideB=B.side||defB.side,va=endpointVector(sideA),vb=endpointVector(sideB),gap=24;
-  const p1={x:ax+va.x*gap,y:ay+va.y*gap},p2={x:bx+vb.x*gap,y:by+vb.y*gap};
-  const horizontal=Math.abs(p2.x-p1.x)>=Math.abs(p2.y-p1.y);
-  if(horizontal){let mid=(p1.x+p2.x)/2;autoPoints=[p1,{x:mid,y:p1.y},{x:mid,y:p2.y},p2]}
-  else{let mid=(p1.y+p2.y)/2;autoPoints=[p1,{x:p1.x,y:mid},{x:p2.x,y:mid},p2]}
- }
- const points=Array.isArray(link?.points)?link.points:autoPoints;
- const num=v=>Number.isFinite(Number(v))?Number(v):0;
- const d=[`M ${ax} ${ay}`,...points.map(q=>`L ${num(q.x)} ${num(q.y)}`),`L ${bx} ${by}`].join(' ');
- return {d,ax,ay,bx,by,points,autoPoints,fromSide:A.side||defA.side,toSide:B.side||defB.side};
-}
-function linkGeometryFor(l){const a=state.nodes.find(n=>n.id===l.from),b=state.nodes.find(n=>n.id===l.to);if(!a||!b)return null;const aw=$(`.node[data-id="${a.id}"]`)?.offsetWidth||a.w||164,ah=$(`.node[data-id="${a.id}"]`)?.offsetHeight||a.h||92,bw=$(`.node[data-id="${b.id}"]`)?.offsetWidth||b.w||164,bh=$(`.node[data-id="${b.id}"]`)?.offsetHeight||b.h||92;return connectorGeometry(a,b,aw,ah,bw,bh,l)}
-function addWireWaypoint(ev,l){if(!canEdit())return;const idx=state.links.indexOf(l);if(idx<0)return;const g=linkGeometryFor(l);if(!g)return;const p=screenToWorld(ev.clientX,ev.clientY);const points=(Array.isArray(l.points)?l.points:g.autoPoints).map(q=>({x:Number(q.x),y:Number(q.y)}));const route=[{x:g.ax,y:g.ay},...points,{x:g.bx,y:g.by}];let best={distance:Infinity,index:0};for(let i=0;i<route.length-1;i++){const dist=pointSegmentDistance(p.x,p.y,route[i].x,route[i].y,route[i+1].x,route[i+1].y);if(dist<best.distance)best={distance:dist,index:i}}points.splice(best.index,0,{x:p.x,y:p.y});l.points=points;state.selectedLink=idx;state.selectedLinks=[];state.selected=null;state.selectedNodes=[];state.selectedZones=[];state.selectedZone=null;state.selectedStroke=null;state.selectedStrokes=[];markDirty();draw();renderProperties();toast('Titik belok ditambahkan · tarik titik biru untuk mengatur jalur')}
-function startWirePointDrag(ev,linkIndex,pointIndex,handle){if(ev.button!==0||!canEdit())return;ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();const l=state.links[linkIndex];if(!l)return;const g=linkGeometryFor(l);if(!g)return;const hadPoints=Array.isArray(l.points),before=contentSnapshot();if(!hadPoints)l.points=g.autoPoints.map(p=>({x:p.x,y:p.y}));state.selectedLink=linkIndex;state.selectedLinks=[];state.selected=null;state.selectedNodes=[];state.selectedZones=[];state.selectedZone=null;state.selectedStroke=null;state.selectedStrokes=[];const offset=screenToWorld(ev.clientX,ev.clientY),orig={...l.points[pointIndex]};let moved=false;
- function move(me){if(me.pointerId!==ev.pointerId)return;me.preventDefault();const now=screenToWorld(me.clientX,me.clientY);let x=orig.x+(now.x-offset.x),y=orig.y+(now.y-offset.y);if(Math.abs(x-orig.x)+Math.abs(y-orig.y)>.1)moved=true;l.points[pointIndex]={x,y};redrawWires()}
- function up(me){if(me&&me.pointerId!==ev.pointerId)return;window.removeEventListener('pointermove',move,true);window.removeEventListener('pointerup',up,true);window.removeEventListener('pointercancel',up,true);if(!moved&&!hadPoints)delete l.points;if(moved){undoHistory.push(before);if(undoHistory.length>100)undoHistory.shift();redoHistory=[];lastHistorySnapshot=contentSnapshot();state.dirty=true;$('#saveStatus').textContent='Ada perubahan';toast('Titik koneksi dipindahkan · Ctrl+Z untuk undo')}draw();renderProperties()}
- window.addEventListener('pointermove',move,{capture:true,passive:false});window.addEventListener('pointerup',up,true);window.addEventListener('pointercancel',up,true)}
-function renderWireWaypoints(svg,l,linkIndex,geometry){if(document.body.classList.contains('viewer')||state.selectedLink!==linkIndex||(state.selectedLinks||[]).length>0)return;geometry.points.forEach((pt,pointIndex)=>{const h=document.createElementNS('http://www.w3.org/2000/svg','circle');h.setAttribute('class','wire-waypoint');h.setAttribute('cx',String(pt.x));h.setAttribute('cy',String(pt.y));h.setAttribute('r','7');h.setAttribute('data-link-index',String(linkIndex));h.setAttribute('data-point-index',String(pointIndex));h.setAttribute('tabindex','0');h.setAttribute('role','slider');h.setAttribute('aria-label',`Titik belok koneksi ${pointIndex+1}`);h.setAttribute('title','Tarik untuk memindahkan titik belok');h.addEventListener('pointerdown',ev=>startWirePointDrag(ev,linkIndex,pointIndex,h));svg.append(h)})}
-function mirrorWireControlFrame(){const base=$('#wires'),overlay=$('#wireControls');if(!base||!overlay)return;overlay.setAttribute('viewBox',base.getAttribute('viewBox')||'0 0 1500 980');for(const prop of ['left','top','width','height'])overlay.style[prop]=base.style[prop];overlay.style.width=base.style.width;overlay.style.height=base.style.height}
-function renderWireEndpointHandles(svg,l,linkIndex,geometry){if(document.body.classList.contains('viewer')||state.selectedLink!==linkIndex||(state.selectedLinks||[]).length>0)return;for(const [end,x,y] of [['from',geometry.ax,geometry.ay],['to',geometry.bx,geometry.by]]){const group=document.createElementNS('http://www.w3.org/2000/svg','g');group.setAttribute('class','wire-endpoint-group');const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('class','wire-endpoint-handle');c.setAttribute('cx',String(x));c.setAttribute('cy',String(y));c.setAttribute('r','8');c.setAttribute('tabindex','0');c.setAttribute('role','slider');c.setAttribute('aria-label',end==='from'?'Ubah titik awal koneksi':'Ubah titik akhir koneksi');c.setAttribute('title',`Tarik ujung ${end==='from'?'awal':'akhir'} ke sisi perangkat lain; lepaskan pada perangkat lain untuk menyambungkan ulang`);c.addEventListener('pointerdown',ev=>startWireEndpointDrag(ev,linkIndex,end,c));group.append(c);const dot=document.createElementNS('http://www.w3.org/2000/svg','circle');dot.setAttribute('class','wire-endpoint-core');dot.setAttribute('cx',String(x));dot.setAttribute('cy',String(y));dot.setAttribute('r','2.5');group.append(dot);svg.append(group)}}
-function nodeHitAtClient(clientX,clientY){const nodes=[...document.querySelectorAll('.node')];for(let i=nodes.length-1;i>=0;i--){const el=nodes[i],r=el.getBoundingClientRect();if(clientX>=r.left&&clientX<=r.right&&clientY>=r.top&&clientY<=r.bottom)return el.dataset.id}return null}
-function anchorFromPointer(nodeId,world){const n=state.nodes.find(q=>q.id===nodeId);const el=$(`.node[data-id="${nodeId}"]`);if(!n||!el)return null;const w=el.offsetWidth||n.w||164,h=el.offsetHeight||n.h||92;return nearestAnchorOnNode(n,w,h,world.x,world.y)}
-function startWireEndpointDrag(ev,linkIndex,end,handle){if(ev.button!==0||!canEdit())return;const link=state.links[linkIndex];if(!link)return;ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();const before=contentSnapshot(),originId=end==='from'?link.from:link.to,origAnchor=link[end==='from'?'fromAnchor':'toAnchor']?{...link[end==='from'?'fromAnchor':'toAnchor']}:undefined;state.selectedLink=linkIndex;state.selectedLinks=[];state.selected=null;state.selectedNodes=[];state.selectedZones=[];state.selectedZone=null;state.selectedStroke=null;state.selectedStrokes=[];const start=screenToWorld(ev.clientX,ev.clientY);wireEndpointDrag={link,end,x:start.x,y:start.y};let moved=false;handle.classList.add('dragging');
- function move(me){if(me.pointerId!==ev.pointerId)return;me.preventDefault();const p=screenToWorld(me.clientX,me.clientY);if(Math.abs(p.x-start.x)+Math.abs(p.y-start.y)>1)moved=true;wireEndpointDrag={link,end,x:p.x,y:p.y};redrawWires()}
- function up(me){if(me&&me.pointerId!==ev.pointerId)return;window.removeEventListener('pointermove',move,true);window.removeEventListener('pointerup',up,true);window.removeEventListener('pointercancel',up,true);handle.classList.remove('dragging');const p=me?screenToWorld(me.clientX,me.clientY):start;const hit=nodeHitAtClient(me?.clientX??ev.clientX,me?.clientY??ev.clientY);const otherEnd=end==='from'?'to':'from';const assignedKey=end;let targetId=originId;if(hit&&hit!==link[otherEnd])targetId=hit;else if(hit===link[otherEnd]&&hit!==originId)targetId=hit;
-  if(targetId===link[otherEnd]&&targetId!==originId){wireEndpointDrag=null;draw();renderProperties();toast('Koneksi tidak dapat menghubungkan perangkat ke dirinya sendiri');return}
-  const anchor=anchorFromPointer(targetId,p);if(anchor){link[assignedKey]=targetId;link[end==='from'?'fromAnchor':'toAnchor']={x:anchor.x,y:anchor.y};}
-  wireEndpointDrag=null;if(moved||targetId!==originId){undoHistory.push(before);if(undoHistory.length>100)undoHistory.shift();redoHistory=[];lastHistorySnapshot=contentSnapshot();state.dirty=true;$('#saveStatus').textContent='Ada perubahan';toast(targetId!==originId?'Ujung koneksi dipindahkan ke perangkat lain':'Titik sambung diperbarui · Ctrl+Z untuk undo')}else if(origAnchor)link[end==='from'?'fromAnchor':'toAnchor']=origAnchor;else delete link[end==='from'?'fromAnchor':'toAnchor'];draw();renderProperties()}
- window.addEventListener('pointermove',move,{capture:true,passive:false});window.addEventListener('pointerup',up,true);window.addEventListener('pointercancel',up,true)}
-function draw(){const nd=$('#nodes'),zd=$('#zones'),svg=$('#wires');nd.innerHTML='';zd.innerHTML='';for(let z of state.zones){let e=document.createElement('div');e.className='zone'+(state.selectedZone===z.id?' selected':'')+(state.selectedZones?.includes(z.id)&&(state.selectedZones.length+state.selectedNodes.length>1)?' multi-selected':'');e.dataset.zoneId=z.id;Object.assign(e.style,{left:z.x+'px',top:z.y+'px',width:z.w+'px',height:z.h+'px'});e.innerHTML=`<div class="zone-title" title="Tarik untuk memindahkan area">${esc(z.title)}</div><button class="zone-resize" type="button" aria-label="Ubah ukuran area" title="Tarik untuk mengubah ukuran"></button>`;e.addEventListener('pointerdown',zonePointerDown);e.addEventListener('click',ev=>{ev.stopPropagation();if(state.selectedZone!==z.id){state.selected=null;state.selectedNodes=[];state.selectedZones=[z.id];state.selectedZone=z.id;draw()}});zd.append(e)}for(let n of state.nodes){let e=document.createElement('div');e.className='node'+(state.selected===n.id?' selected':'')+(state.selectedNodes.includes(n.id)&&(state.selectedNodes.length+((state.selectedZones||[]).length)>1)?' multi-selected':'');e.dataset.id=n.id;e.dataset.kind=n.kind;e.style.left=n.x+'px';e.style.top=n.y+'px';if(n.w)e.style.width=n.w+'px';if(n.h)e.style.height=n.h+'px';if(n.color)e.style.borderColor=n.color;e.innerHTML=`<div class="node-icon">${icon(KINDICON[n.kind]||'box')}</div><div class="node-title">${esc(n.title)}</div>${n.subtitle?`<div class="node-sub">${esc(n.subtitle)}</div>`:''}<i class="node-port port-top" title="Titik koneksi atas"></i><i class="node-port port-right" title="Titik koneksi kanan"></i><i class="node-port port-bottom" title="Titik koneksi bawah"></i><i class="node-port port-left" title="Titik koneksi kiri"></i>${state.selected===n.id&&state.selectedNodes.length===1&&!document.body.classList.contains('viewer')?['nw','n','ne','e','se','s','sw','w'].map(dir=>`<button class="node-resize-handle ${dir}" data-resize-dir="${dir}" title="Tarik untuk mengubah ukuran" aria-label="Ubah ukuran perangkat"></button>`).join(''):''}`;e.querySelectorAll('.node-resize-handle').forEach(handle=>handle.addEventListener('pointerdown',ev=>resizeNodePointerDown(ev,n,handle.dataset.resizeDir,handle)));e.addEventListener('pointerdown',nodePointerDown);e.addEventListener('click',ev=>{ev.stopPropagation();if(suppressNodeClick){suppressNodeClick=false;return}if(state.connectMode){chooseConnect(n.id);return}selectNode(n.id,ev.shiftKey)});nd.append(e)}
-svg.innerHTML='';const worldItems=[...state.nodes.map(n=>({x:n.x,y:n.y,w:n.w||164,h:n.h||110})),...state.zones.map(z=>({x:z.x,y:z.y,w:z.w,h:z.h}))];const minWX=Math.min(0,...worldItems.map(i=>i.x-80)),minWY=Math.min(0,...worldItems.map(i=>i.y-80)),maxWX=Math.max(1500,...worldItems.map(i=>i.x+i.w+80)),maxWY=Math.max(980,...worldItems.map(i=>i.y+i.h+80));svg.setAttribute('viewBox',`${minWX} ${minWY} ${maxWX-minWX} ${maxWY-minWY}`);svg.style.left=minWX+'px';svg.style.top=minWY+'px';svg.style.width=(maxWX-minWX)+'px';svg.style.height=(maxWY-minWY)+'px';mirrorWireControlFrame();const wireControls=$('#wireControls');wireControls.innerHTML='';for(let l of state.links){let a=state.nodes.find(n=>n.id===l.from),b=state.nodes.find(n=>n.id===l.to);if(!a||!b)continue;let aw=$(`.node[data-id="${a.id}"]`)?.offsetWidth||164,ah=$(`.node[data-id="${a.id}"]`)?.offsetHeight||92,bw=$(`.node[data-id="${b.id}"]`)?.offsetWidth||164,bh=$(`.node[data-id="${b.id}"]`)?.offsetHeight||92;const geom=connectorGeometry(a,b,aw,ah,bw,bh,l);const {d,ax,ay,bx,by}=geom;let p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',d);p.setAttribute('class','wire'+(state.selectedLink===state.links.indexOf(l)?' selected-wire':'')+((state.selectedLinks||[]).includes(state.links.indexOf(l))?' multi-selected-wire':''));p.setAttribute('data-link-index',String(state.links.indexOf(l)));p.addEventListener('click',ev=>{ev.stopPropagation();if(ev.altKey){addWireWaypoint(ev,l);return}const idx=Number(p.dataset.linkIndex);if(ev.shiftKey){state.selectedLinks=state.selectedLinks||[];state.selectedLinks=state.selectedLinks.includes(idx)?state.selectedLinks.filter(x=>x!==idx):[...state.selectedLinks,idx];state.selectedLink=state.selectedLinks.length===1?state.selectedLinks[0]:null;}else{state.selectedLinks=[];state.selectedLink=idx;state.selected=null;state.selectedNodes=[];state.selectedZones=[];state.selectedZone=null;state.selectedStroke=null;state.selectedStrokes=[];}draw();renderProperties();toast(ev.shiftKey?'Pilihan koneksi diperbarui':'Koneksi dipilih · biru = titik belok, emas = ujung sambungan')});p.addEventListener('dblclick',ev=>{ev.preventDefault();ev.stopPropagation();addWireWaypoint(ev,l)});svg.append(p);renderWireWaypoints(svg,l,state.links.indexOf(l),geom);renderWireEndpointHandles(wireControls,l,state.links.indexOf(l),geom);if(l.label){let t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('x',(ax+bx)/2);t.setAttribute('y',(ay+by)/2-7);t.setAttribute('text-anchor','middle');t.setAttribute('class','wire-label');t.setAttribute('data-link-index',String(state.links.indexOf(l)));t.setAttribute('tabindex','0');t.setAttribute('role','button');t.setAttribute('aria-label',`Edit label koneksi ${l.label}`);t.setAttribute('title','Klik dua kali untuk mengedit label');t.textContent=l.label;t.addEventListener('dblclick',ev=>{ev.preventDefault();ev.stopPropagation();editCanvasWireLabel(l,t)});t.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key==='F2'){ev.preventDefault();editCanvasWireLabel(l,t)}});svg.append(t)}}(state.strokes||[]).forEach((st,i)=>{const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',st.d);path.setAttribute('class','freehand-path'+(state.selectedStroke===i?' selected-stroke':'')+((state.selectedStrokes||[]).includes(i)?' multi-selected-stroke':''));path.setAttribute('stroke',st.color||'#f5ad4e');path.setAttribute('stroke-width',String(st.width||3));path.dataset.strokeIndex=String(i);path.setAttribute('title','Klik untuk memilih · tarik untuk memindahkan');path.addEventListener('pointerdown',ev=>{if(ev.button!==0||spaceHeld||state.tool!=='select')return;ev.preventDefault();ev.stopPropagation();const idx=Number(path.dataset.strokeIndex);if(ev.shiftKey){state.selectedStrokes=state.selectedStrokes||[];state.selectedStrokes=state.selectedStrokes.includes(idx)?state.selectedStrokes.filter(x=>x!==idx):[...state.selectedStrokes,idx];state.selectedStroke=state.selectedStrokes.length===1?state.selectedStrokes[0]:null;state.selectedLink=null;draw();return;}state.selectedStroke=idx;state.selectedStrokes=[];state.selectedLink=null;state.selectedLinks=[];const start=screenToWorld(ev.clientX,ev.clientY);const original=state.strokes[idx].d;let moved=false;path.setPointerCapture?.(ev.pointerId);function move(e){const now=screenToWorld(e.clientX,e.clientY),dx=now.x-start.x,dy=now.y-start.y;if(Math.abs(dx)+Math.abs(dy)>.5)moved=true;state.strokes[idx].d=translateStrokePath(original,dx,dy);path.setAttribute('d',state.strokes[idx].d)}function up(){window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);if(moved){markDirty();toast('Coretan dipindahkan · Ctrl+Z untuk undo')}draw()}window.addEventListener('pointermove',move);window.addEventListener('pointerup',up)});path.addEventListener('click',ev=>{if(state.tool!=='select')return;ev.stopPropagation();const idx=Number(path.dataset.strokeIndex);if(ev.shiftKey){state.selectedStrokes=state.selectedStrokes||[];state.selectedStrokes=state.selectedStrokes.includes(idx)?state.selectedStrokes.filter(x=>x!==idx):[...state.selectedStrokes,idx];state.selectedStroke=state.selectedStrokes.length===1?state.selectedStrokes[0]:null;}else{state.selectedStrokes=[];state.selectedStroke=idx;state.selectedNodes=[];state.selectedZones=[];state.selected=null;state.selectedZone=null;}state.selectedLink=null;state.selectedLinks=[];draw();toast('Coretan dipilih · Shift+klik untuk multi-select')});svg.append(path)});
-if(state.selectedStroke!==null&&state.strokes?.[state.selectedStroke]){
- const st=state.strokes[state.selectedStroke], nums=(String(st.d||'').match(/-?\d+(?:\.\d+)?(?:e[-+]?\d+)?/gi)||[]).map(Number), pts=[];
- for(let j=0;j+1<nums.length;j+=2)pts.push({x:nums[j],y:nums[j+1]});
- if(pts.length){const xs=pts.map(q=>q.x),ys=pts.map(q=>q.y),x1=Math.min(...xs),y1=Math.min(...ys),x2=Math.max(...xs),y2=Math.max(...ys),pad=8;
- const rect=document.createElementNS('http://www.w3.org/2000/svg','rect');rect.setAttribute('x',x1-pad);rect.setAttribute('y',y1-pad);rect.setAttribute('width',Math.max(1,x2-x1)+pad*2);rect.setAttribute('height',Math.max(1,y2-y1)+pad*2);rect.setAttribute('fill','#38e8ff');rect.setAttribute('fill-opacity','.045');rect.setAttribute('stroke','#38e8ff');rect.setAttribute('stroke-dasharray','5 4');rect.setAttribute('pointer-events','none');svg.append(rect);
- const handles=[['nw',x1-pad,y1-pad],['n',(x1+x2)/2,y1-pad],['ne',x2+pad,y1-pad],['e',x2+pad,(y1+y2)/2],['se',x2+pad,y2+pad],['s',(x1+x2)/2,y2+pad],['sw',x1-pad,y2+pad],['w',x1-pad,(y1+y2)/2]];
- handles.forEach(([dir,hx,hy])=>{const h=document.createElementNS('http://www.w3.org/2000/svg','rect');h.setAttribute('x',hx-5);h.setAttribute('y',hy-5);h.setAttribute('width','10');h.setAttribute('height','10');h.setAttribute('rx','2');h.setAttribute('fill','#eafcff');h.setAttribute('stroke','#0891b2');h.setAttribute('stroke-width','1.5');h.style.cursor=({nw:'nwse-resize',se:'nwse-resize',ne:'nesw-resize',sw:'nesw-resize',n:'ns-resize',s:'ns-resize',e:'ew-resize',w:'ew-resize'})[dir];h.addEventListener('pointerdown',ev=>{if(ev.button!==0||!canEdit())return;ev.preventDefault();ev.stopPropagation();const start=screenToWorld(ev.clientX,ev.clientY),orig=st.d,basePts=pts.map(q=>({...q})),minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);let changed=false;const moving=(dir.includes('e')? 'e':dir.includes('w')?'w':'')+(dir.includes('s')?'s':dir.includes('n')?'n':'');function move(me){const now=screenToWorld(me.clientX,me.clientY),dx=now.x-start.x,dy=now.y-start.y;let left=minX,right=maxX,top=minY,bottom=maxY;if(moving.includes('e'))right=Math.max(left+8,maxX+dx);if(moving.includes('w'))left=Math.min(right-8,minX+dx);if(moving.includes('s'))bottom=Math.max(top+8,maxY+dy);if(moving.includes('n'))top=Math.min(bottom-8,minY+dy);const sx=(maxX-minX)<1?1:(right-left)/(maxX-minX),sy=(maxY-minY)<1?1:(bottom-top)/(maxY-minY);st.d=basePts.map((q,k)=>(k===0?'M ':' L ')+Number((left+(q.x-minX)*sx).toFixed(2))+' '+Number((top+(q.y-minY)*sy).toFixed(2))).join('');changed=true;draw()}function up(){window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);if(changed){markDirty();toast('Ukuran coretan diubah · Ctrl+Z untuk undo')}draw()}window.addEventListener('pointermove',move);window.addEventListener('pointerup',up)});svg.append(h)});
- // Rotate handle: drag the circular handle above the selection to rotate the entire stroke.
- const cx=(x1+x2)/2,cy=(y1+y2)/2,rotateY=y1-pad-27;
- const rotLine=document.createElementNS('http://www.w3.org/2000/svg','line');rotLine.setAttribute('x1',cx);rotLine.setAttribute('y1',y1-pad);rotLine.setAttribute('x2',cx);rotLine.setAttribute('y2',rotateY);rotLine.setAttribute('class','stroke-handle-line');svg.append(rotLine);
- const rot=document.createElementNS('http://www.w3.org/2000/svg','circle');rot.setAttribute('cx',cx);rot.setAttribute('cy',rotateY);rot.setAttribute('r','7');rot.setAttribute('class','stroke-rotate-handle');rot.setAttribute('title','Tarik untuk memutar coretan');rot.addEventListener('pointerdown',ev=>{if(ev.button!==0||!canEdit())return;ev.preventDefault();ev.stopPropagation();const center={x:cx,y:cy},start=screenToWorld(ev.clientX,ev.clientY),startAngle=Math.atan2(start.y-center.y,start.x-center.x),basePts=pts.map(q=>({...q}));let changed=false;function move(me){const now=screenToWorld(me.clientX,me.clientY),angle=Math.atan2(now.y-center.y,now.x-center.x)-startAngle,cos=Math.cos(angle),sin=Math.sin(angle);st.d=basePts.map((q,k)=>{const dx=q.x-center.x,dy=q.y-center.y;return (k===0?'M ':' L ')+Number((center.x+dx*cos-dy*sin).toFixed(2))+' '+Number((center.y+dx*sin+dy*cos).toFixed(2))}).join('');changed=true;draw()}function up(){window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);if(changed){markDirty();toast('Coretan diputar · Ctrl+Z untuk undo')}draw()}window.addEventListener('pointermove',move);window.addEventListener('pointerup',up)});svg.append(rot);
- // Edit individual vertices by dragging the small handles on each freehand point.
- pts.forEach((pt,pointIndex)=>{const vertex=document.createElementNS('http://www.w3.org/2000/svg','circle');vertex.setAttribute('cx',pt.x);vertex.setAttribute('cy',pt.y);vertex.setAttribute('r','4');vertex.setAttribute('class','stroke-point-handle');vertex.setAttribute('title',`Edit titik ${pointIndex+1}`);vertex.addEventListener('pointerdown',ev=>{if(ev.button!==0||!canEdit())return;ev.preventDefault();ev.stopPropagation();const basePts=pts.map(q=>({...q}));let changed=false;function move(me){const now=screenToWorld(me.clientX,me.clientY);basePts[pointIndex]={x:now.x,y:now.y};st.d=basePts.map((q,k)=>(k===0?'M ':' L ')+Number(q.x.toFixed(2))+' '+Number(q.y.toFixed(2))).join('');changed=true;draw()}function up(){window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);if(changed){markDirty();toast('Titik coretan diedit · Ctrl+Z untuk undo')}draw()}window.addEventListener('pointermove',move);window.addEventListener('pointerup',up)});svg.append(vertex)});
- }
-}
-$('#nodeCount').textContent=state.nodes.length+' perangkat';$('#linkCount').textContent=state.links.length+' koneksi';renderProperties();renderConnections()}
-function editCanvasWireLabel(link,labelEl){if(!canEdit()){toast('Akun Anda hanya dapat melihat diagram');return}const existing=$('#wireLabelEditor');if(existing)existing.remove();const input=document.createElement('input');input.id='wireLabelEditor';input.className='wire-label-edit';input.type='text';input.value=link.label||'';input.setAttribute('aria-label','Keterangan garis penghubung');const x=Number(labelEl.getAttribute('x')),y=Number(labelEl.getAttribute('y'));input.style.left=x+'px';input.style.top=y+'px';$('#canvas').append(input);input.focus();input.select();let done=false;const finish=save=>{if(done)return;done=true;if(save){const next=input.value.trim();if(next!==String(link.label||'')){link.label=next;markDirty();draw();toast('Label koneksi diperbarui')}}input.remove()};input.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();finish(true)}else if(ev.key==='Escape'){ev.preventDefault();finish(false)}});input.addEventListener('blur',()=>finish(true));}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function selectNode(id,additive=false){state.selectedStroke=null;if(additive){const has=state.selectedNodes.includes(id);state.selectedNodes=has?state.selectedNodes.filter(x=>x!==id):[...state.selectedNodes,id];state.selected=state.selectedNodes.length===1?state.selectedNodes[0]:null}else{state.selectedNodes=[id];state.selected=id}state.selectedZone=null;draw()}
-const GRID_SIZE=22;
-function snapToGrid(v){return snapEnabled?Math.round(v/GRID_SIZE)*GRID_SIZE:v}
-function clearAlignmentGuides(){document.querySelectorAll('.alignment-guide').forEach(el=>el.remove())}
-function showAlignmentGuides(g){clearAlignmentGuides();if(!guidesEnabled||!g)return;const c=$('#canvas');if(g.x!==null){const el=document.createElement('div');el.className='alignment-guide vertical';el.style.left=g.x+'px';el.style.top='0';el.style.height=Math.max(980,c.scrollHeight||980)+'px';c.append(el)}if(g.y!==null){const el=document.createElement('div');el.className='alignment-guide horizontal';el.style.top=g.y+'px';el.style.left='0';el.style.width=Math.max(1500,c.scrollWidth||1500)+'px';c.append(el)}}
-function snapMoveDelta(x,y,w,h,excludeIds){let nx=x,ny=y,gx=null,gy=null;const tol=8;const stationary=state.nodes.filter(n=>!excludeIds.includes(n.id));let bestX=tol+1,bestY=tol+1;for(const n of stationary){const el=$(`.node[data-id="${n.id}"]`),nw=el?.offsetWidth||164,nh=el?.offsetHeight||92;const tx=[n.x,n.x+nw/2-w/2,n.x+nw-w];const ty=[n.y,n.y+nh/2-h/2,n.y+nh-h];for(const v of tx){const d=Math.abs(v-x);if(d<bestX){bestX=d;nx=v;gx=v+w/2}}for(const v of ty){const d=Math.abs(v-y);if(d<bestY){bestY=d;ny=v;gy=v+h/2}}}if(bestX>tol){nx=snapToGrid(x);gx=null}if(bestY>tol){ny=snapToGrid(y);gy=null}return {x:nx,y:ny,guides:{x:gx,y:gy}}}
-function resizeNodePointerDown(ev,n,dir,handle){
- if(ev.button!==0||!canEdit()||!handle||!n)return;
- ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
- const el=handle.closest('.node');if(!el)return;
- try{handle.setPointerCapture?.(ev.pointerId)}catch{}
- const startX=ev.clientX,startY=ev.clientY;
- const orig={x:n.x,y:n.y,w:el.offsetWidth,h:el.offsetHeight};
- const before=contentSnapshot();let changed=false;
- // Use window listeners, not pointer capture: this keeps resize tracking stable across browsers and canvas transforms.
- function move(me){
-  if(me.pointerId!==ev.pointerId)return;
-  me.preventDefault();
-  const dx=(me.clientX-startX)/(state.zoom||1),dy=(me.clientY-startY)/(state.zoom||1);
-  let x=orig.x,y=orig.y,w=orig.w,h=orig.h;
-  if(dir.includes('e'))w=Math.max(100,Math.min(900,orig.w+dx));
-  if(dir.includes('s'))h=Math.max(92,Math.min(600,orig.h+dy));
-  if(dir.includes('w')){w=Math.max(100,Math.min(900,orig.w-dx));x=orig.x+orig.w-w;}
-  if(dir.includes('n')){h=Math.max(92,Math.min(600,orig.h-dy));y=orig.y+orig.h-h;}
-  if(snapEnabled){
-   if(dir.includes('w')){const right=orig.x+orig.w;x=snapToGrid(x);w=Math.max(100,right-x);}
-   if(dir.includes('n')){const bottom=orig.y+orig.h;y=snapToGrid(y);h=Math.max(92,bottom-y);}
-   if(dir.includes('e'))w=Math.max(100,snapToGrid(w));
-   if(dir.includes('s'))h=Math.max(92,snapToGrid(h));
-  }
-  n.x=x;n.y=y;n.w=w;n.h=h;
-  el.style.left=x+'px';el.style.top=y+'px';el.style.width=w+'px';el.style.height=h+'px';
-  changed=true;redrawWires();
- }
- function up(me){
-  if(me&&me.pointerId!==ev.pointerId)return;
-  window.removeEventListener('pointermove',move,true);window.removeEventListener('pointerup',up,true);window.removeEventListener('pointercancel',up,true);
-  if(changed){if(lastHistorySnapshot!==before){undoHistory.push(before);if(undoHistory.length>100)undoHistory.shift();redoHistory=[];lastHistorySnapshot=contentSnapshot();}state.dirty=true;$('#saveStatus').textContent='Ada perubahan';toast('Ukuran perangkat diubah · Ctrl+Z untuk undo');}
-  draw();
- }
- window.addEventListener('pointermove',move,{capture:true,passive:false});window.addEventListener('pointerup',up,true);window.addEventListener('pointercancel',up,true);
-}
-function nodePointerDown(ev){if(typeof window.canEdit==='function'&&!window.canEdit()){if(spaceHeld)ev.preventDefault();return;}if(ev.target?.closest?.('.node-resize-handle')){ev.preventDefault();ev.stopPropagation();return}if(ev.button!==0)return;if(spaceHeld){ev.preventDefault();return}let el=ev.currentTarget,id=el.dataset.id;if(state.connectMode)return;ev.stopPropagation();if(ev.shiftKey)return;if(!state.selectedNodes.includes(id)||state.selectedNodes.length+state.selectedZones.length<2){state.selected=id;state.selectedNodes=[id];state.selectedZones=[];state.selectedZone=null;$$('.node').forEach(nodeEl=>{nodeEl.classList.toggle('selected',nodeEl.dataset.id===id);nodeEl.classList.remove('multi-selected')});$$('.zone').forEach(zoneEl=>zoneEl.classList.remove('multi-selected'));renderProperties()}const movingIds=state.selectedNodes.includes(id)?[...state.selectedNodes]:[id],movingZoneIds=[...(state.selectedZones||[])];const originals=movingIds.map(mid=>{const item=state.nodes.find(x=>x.id===mid);return item?{id:mid,x:item.x,y:item.y}:null}).filter(Boolean),zoneOriginals=movingZoneIds.map(zid=>{const item=state.zones.find(x=>x.id===zid);return item?{id:zid,x:item.x,y:item.y}:null}).filter(Boolean);let startX=ev.clientX,startY=ev.clientY,changed=false;const primary=originals.find(o=>o.id===id)||originals[0],primaryEl=$(`.node[data-id="${primary?.id}"]`),pw=primaryEl?.offsetWidth||164,ph=primaryEl?.offsetHeight||92;el.setPointerCapture?.(ev.pointerId);function move(e){let dx=(e.clientX-startX)/state.zoom,dy=(e.clientY-startY)/state.zoom;if(Math.abs(dx)>1||Math.abs(dy)>1){changed=true;suppressNodeClick=true}let targetX=(primary?.x||0)+dx,targetY=(primary?.y||0)+dy;const snap=snapMoveDelta(targetX,targetY,pw,ph,movingIds);dx=snap.x-(primary?.x||0);dy=snap.y-(primary?.y||0);showAlignmentGuides(snap.guides);for(const o of originals){const item=state.nodes.find(x=>x.id===o.id);if(!item)continue;item.x=o.x+dx;item.y=o.y+dy;const nodeEl=$(`.node[data-id="${item.id}"]`);if(nodeEl){nodeEl.style.left=item.x+'px';nodeEl.style.top=item.y+'px'}}for(const o of zoneOriginals){const item=state.zones.find(x=>x.id===o.id);if(!item)continue;item.x=snapEnabled?snapToGrid(o.x+dx):o.x+dx;item.y=snapEnabled?snapToGrid(o.y+dy):o.y+dy;const zoneEl=$(`.zone[data-zone-id="${item.id}"]`);if(zoneEl){zoneEl.style.left=item.x+'px';zoneEl.style.top=item.y+'px'}}redrawWires()}function up(){window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);clearAlignmentGuides();if(changed){markDirty();setTimeout(()=>{suppressNodeClick=false},0)}draw()}window.addEventListener('pointermove',move);window.addEventListener('pointerup',up)}
-function zonePointerDown(ev){if(document.body.classList.contains('viewer'))return;if(ev.button!==0)return;ev.stopPropagation();const el=ev.currentTarget,z=state.zones.find(x=>x.id===el.dataset.zoneId);if(!z)return;state.selected=null;state.selectedNodes=[];state.selectedZones=[z.id];state.selectedZone=z.id;const resize=ev.target.closest('.zone-resize');const title=ev.target.closest('.zone-title');if(!resize&&!title){draw();return}if(title&&state.selectedZones?.includes(z.id)&&state.selectedNodes.length+state.selectedZones.length>1){ev.preventDefault();ev.stopPropagation();const startX=ev.clientX,startY=ev.clientY;const nodes=state.selectedNodes.map(id=>{const n=state.nodes.find(x=>x.id===id);return n?{id,x:n.x,y:n.y}:null}).filter(Boolean),zones=state.selectedZones.map(id=>{const q=state.zones.find(x=>x.id===id);return q?{id,x:q.x,y:q.y}:null}).filter(Boolean);function gm(e){const dx=(e.clientX-startX)/state.zoom,dy=(e.clientY-startY)/state.zoom;nodes.forEach(o=>{const n=state.nodes.find(x=>x.id===o.id);if(n){n.x=o.x+dx;n.y=o.y+dy;const ne=$(`.node[data-id="${n.id}"]`);if(ne){ne.style.left=n.x+'px';ne.style.top=n.y+'px'}}});zones.forEach(o=>{const q=state.zones.find(x=>x.id===o.id);if(q){q.x=o.x+dx;q.y=o.y+dy;const qe=$(`.zone[data-zone-id="${q.id}"]`);if(qe){qe.style.left=q.x+'px';qe.style.top=q.y+'px'}}});redrawWires()}function gu(){window.removeEventListener('pointermove',gm);window.removeEventListener('pointerup',gu);markDirty();draw()}window.addEventListener('pointermove',gm);window.addEventListener('pointerup',gu);return}ev.preventDefault();ev.stopPropagation();const startX=ev.clientX,startY=ev.clientY,orig={x:z.x,y:z.y,w:z.w,h:z.h};el.setPointerCapture?.(ev.pointerId);function move(e){const dx=(e.clientX-startX)/state.zoom,dy=(e.clientY-startY)/state.zoom;if(resize){z.w=Math.max(180,Math.min(5000,orig.w+dx));z.h=Math.max(120,Math.min(5000,orig.h+dy));el.style.width=z.w+'px';el.style.height=z.h+'px'}else{z.x=orig.x+dx;z.y=orig.y+dy;el.style.left=z.x+'px';el.style.top=z.y+'px'}}function up(){window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);markDirty();draw()}window.addEventListener('pointermove',move);window.addEventListener('pointerup',up)}
-async function deleteZone(id){const z=state.zones.find(x=>x.id===id);if(!z)return;if(!(await uiConfirm(`Hapus area “${z.title}”? Perangkat di dalamnya tidak ikut dihapus.`,{title:'Hapus area'})))return;state.zones=state.zones.filter(x=>x.id!==id);state.selectedZone=null;markDirty();draw();toast('Area dihapus')}
-function redrawWires(){const svg=$('#wires'),wireControls=$('#wireControls');svg.innerHTML='';if(wireControls)wireControls.innerHTML='';mirrorWireControlFrame();for(const l of state.links){const a=state.nodes.find(n=>n.id===l.from),b=state.nodes.find(n=>n.id===l.to);if(!a||!b)continue;const geom=linkGeometryFor(l);if(!geom)continue;const {d,ax,ay,bx,by}=geom,idx=state.links.indexOf(l);const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',d);p.setAttribute('class','wire'+(state.selectedLink===idx?' selected-wire':'')+((state.selectedLinks||[]).includes(idx)?' multi-selected-wire':''));p.setAttribute('data-link-index',String(idx));p.addEventListener('click',ev=>{ev.stopPropagation();if(ev.altKey){addWireWaypoint(ev,l);return}if(ev.shiftKey){state.selectedLinks=state.selectedLinks||[];state.selectedLinks=state.selectedLinks.includes(idx)?state.selectedLinks.filter(x=>x!==idx):[...state.selectedLinks,idx];state.selectedLink=state.selectedLinks.length===1?state.selectedLinks[0]:null;}else{state.selectedLinks=[];state.selectedLink=idx;state.selected=null;state.selectedNodes=[];state.selectedZones=[];state.selectedZone=null;state.selectedStroke=null;state.selectedStrokes=[];}draw();renderProperties();toast(ev.shiftKey?'Pilihan koneksi diperbarui':'Koneksi dipilih · biru = titik belok, emas = ujung sambungan')});p.addEventListener('dblclick',ev=>{ev.preventDefault();ev.stopPropagation();addWireWaypoint(ev,l)});svg.append(p);renderWireWaypoints(svg,l,idx,geom);renderWireEndpointHandles(wireControls,l,idx,geom);if(l.label){const t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('x',(ax+bx)/2);t.setAttribute('y',(ay+by)/2-7);t.setAttribute('text-anchor','middle');t.setAttribute('class','wire-label');t.setAttribute('data-link-index',String(idx));t.setAttribute('title','Klik dua kali untuk mengedit label');t.textContent=l.label;t.addEventListener('dblclick',ev=>{ev.preventDefault();ev.stopPropagation();editCanvasWireLabel(l,t)});svg.append(t)}}}
-function renderProperties(){let box=$('#properties'),z=state.zones.find(x=>x.id===state.selectedZone),n=state.nodes.find(x=>x.id===state.selected);if(state.selectedNodes.length>1&&!z&&!n){box.innerHTML=`<div class="prop-empty"><b>${state.selectedNodes.length} perangkat dipilih</b><br><br>Seret salah satu perangkat yang terpilih untuk memindahkan semuanya bersama-sama. Gunakan <span class="kbd">Shift</span> + klik untuk menambah atau mengurangi pilihan.</div>`;return}if(z){box.innerHTML=`<div class="field"><label>Nama area</label><input id="zoneTitleInput" value="${esc(z.title)}" maxlength="100"></div><div class="field-row"><div class="field"><label>Lebar (px)</label><input id="zoneWidthInput" type="number" min="180" max="5000" value="${Math.round(z.w)}"></div><div class="field"><label>Tinggi (px)</label><input id="zoneHeightInput" type="number" min="120" max="5000" value="${Math.round(z.h)}"></div></div><div class="field-row"><div class="field"><label>Posisi X</label><input id="zoneXInput" type="number" min="0" max="20000" value="${Math.round(z.x)}"></div><div class="field"><label>Posisi Y</label><input id="zoneYInput" type="number" min="0" max="20000" value="${Math.round(z.y)}"></div></div><div class="zone-size">Tip: tarik judul area untuk memindahkan, tarik handle pojok kanan bawah untuk mengubah ukuran.</div><button class="danger" id="deleteZoneBtn" style="width:100%">${icon('trash')} Hapus area</button>`;$('#zoneTitleInput').oninput=e=>{z.title=e.target.value;let title=$(`.zone[data-zone-id="${z.id}"] .zone-title`);if(title)title.textContent=z.title;markDirty()};for(const [id,key,min] of [['zoneWidthInput','w',180],['zoneHeightInput','h',120],['zoneXInput','x',0],['zoneYInput','y',0]]){$('#'+id).onchange=e=>{z[key]=Math.max(min,Math.min(20000,Number(e.target.value)||min));markDirty();draw()}}$('#deleteZoneBtn').onclick=()=>deleteZone(z.id);return}if(state.selectedLink!==null&&state.links[state.selectedLink]&&!state.selectedLinks?.length){const link=state.links[state.selectedLink],from=state.nodes.find(q=>q.id===link.from),to=state.nodes.find(q=>q.id===link.to);box.innerHTML=`<div class="prop-empty"><b>Koneksi dipilih</b><br>${esc(from?.title||link.from)} → ${esc(to?.title||link.to)}<br><br>Tarik titik biru pada garis untuk mengatur belokan. Tarik titik ujung berwarna emas untuk mengubah sisi sambungan; lepaskan di perangkat lain untuk menyambungkan ulang. Alt+klik atau klik dua kali pada segmen garis untuk menambah titik belok.</div><div class="prop-empty">Titik ujung emas = pindah sisi sambungan / sambungkan ke perangkat lain. Titik belok biru = atur rute garis.</div><div class="field"><label>Label koneksi</label><input id="propLinkLabel" value="${esc(link.label||'')}" placeholder="Contoh: LAN trunk / VLAN 20"></div><div class="field-row"><button id="resetLinkRouteBtn" type="button">Rute otomatis</button><button class="danger" id="deleteLinkBtn" type="button">Hapus koneksi</button></div>`;const labelInput=$('#propLinkLabel');labelInput.oninput=e=>{link.label=e.target.value;redrawWires()};labelInput.onchange=()=>{markDirty();draw();renderProperties()};$('#resetLinkRouteBtn').onclick=()=>{delete link.points;delete link.fromAnchor;delete link.toAnchor;markDirty();draw();renderProperties();toast('Rute dan titik sambung dikembalikan ke otomatis')};$('#deleteLinkBtn').onclick=()=>{if(!canEdit())return;state.links.splice(state.selectedLink,1);state.selectedLink=null;state.selectedLinks=[];markDirty();draw();renderProperties();toast('Koneksi dihapus · Ctrl+Z untuk undo')};return}if(state.selectedStroke!==null&&state.strokes?.[state.selectedStroke]){const st=state.strokes[state.selectedStroke];box.innerHTML=`<div class="prop-empty"><b>Coretan bebas dipilih</b><br>Tarik coretan untuk memindahkan. Handle sudut/sisi mengubah ukuran, handle bulat di atas memutar, dan titik putih pada garis dapat diseret untuk mengedit bentuk.</div><div class="field"><label>Warna coretan</label><input id="strokeColorInput" type="color" value="${st.color||'#f5ad4e'}" style="height:42px;padding:4px"></div><div class="field"><label>Ketebalan garis (px)</label><input id="strokeWidthInput" type="number" min="1" max="24" step="0.5" value="${st.width||3}"></div><div class="field-row"><button id="strokeDuplicateBtn">Duplikasi</button><button class="danger" id="strokeDeleteBtn">Hapus coretan</button></div>`;$('#strokeColorInput').oninput=e=>{st.color=e.target.value;const path=$(`.freehand-path[data-stroke-index="${state.selectedStroke}"]`);if(path)path.setAttribute('stroke',st.color);markDirty()};$('#strokeWidthInput').onchange=e=>{st.width=Math.max(1,Math.min(24,Number(e.target.value)||3));markDirty();draw()};$('#strokeDuplicateBtn').onclick=()=>{const copy=JSON.parse(JSON.stringify(st));copy.d=translateStrokePath(copy.d,24,24);state.strokes.push(copy);state.selectedStroke=state.strokes.length-1;markDirty();draw();toast('Coretan diduplikasi')};$('#strokeDeleteBtn').onclick=()=>{state.strokes.splice(state.selectedStroke,1);state.selectedStroke=null;markDirty();draw();toast('Coretan dihapus · Ctrl+Z untuk undo')};return}if(!n){box.innerHTML='<div class="prop-empty">Pilih perangkat, area, atau coretan untuk mengedit properti.</div>';return}box.innerHTML=`<div class="field"><label>Nama perangkat</label><input id="propTitle" value="${esc(n.title)}"></div><div class="field"><label>Jenis perangkat</label><select id="propKind">${[['isp','Internet / ISP'],['router','Router'],['firewall','Firewall'],['switch','Switch'],['server','Server'],['pc','PC / Laptop'],['wifi','Access Point'],['camera','IP Camera'],['phone','IP Phone / PBX'],['generic','Perangkat lain']].map(([v,l])=>`<option value="${v}" ${n.kind===v?'selected':''}>${l}</option>`).join('')}</select></div><div class="field"><label>Label / keterangan singkat</label><input id="propSubtitle" value="${esc(n.subtitle)}" placeholder="Contoh: Core Gateway"></div><div class="field"><label>IP address / hostname</label><input id="propIp" value="${esc(n.ip)}" placeholder="Contoh: 192.168.1.1"></div><div class="field"><label>Area / zona</label><input id="propZone" value="${esc(n.zone)}" placeholder="Contoh: Ruang server"></div><div class="field"><label>Catatan</label><textarea id="propNote" placeholder="Port, VLAN, fungsi, atau catatan teknis…">${esc(n.note)}</textarea></div><div class="prop-empty">Tip: saat perangkat dipilih, tarik handle di sudut atau sisi untuk memperbesar/memperkecil objek.</div><div class="field"><label>Warna aksen</label><div class="color-options">${['#3b82f6','#22c5d5','#42c99a','#f5ad4e','#ef7198','#9b87f5'].map(c=>`<button class="swatch ${n.color===c?'active':''}" data-color="${c}" style="background:${c}" title="${c}"></button>`).join('')}</div></div><button class="danger" id="deleteNodeBtn" style="width:100%">${icon('trash')} Hapus perangkat</button>`;
-$('#propTitle').oninput=e=>{n.title=e.target.value;updateNodeText(n);markDirty()};$('#propKind').onchange=e=>{n.kind=e.target.value;markDirty();draw()};$('#propSubtitle').oninput=e=>{n.subtitle=e.target.value;updateNodeText(n);markDirty()};$('#propIp').oninput=e=>{n.ip=e.target.value;markDirty()};$('#propZone').onchange=e=>{n.zone=e.target.value;markDirty()};$('#propNote').oninput=e=>{n.note=e.target.value;markDirty()};$$('[data-color]').forEach(b=>b.onclick=()=>{n.color=b.dataset.color;markDirty();draw()});$('#deleteNodeBtn').onclick=()=>deleteNode(n.id)}
-function updateNodeText(n){let e=$(`.node[data-id="${n.id}"]`);if(e){e.querySelector('.node-title').textContent=n.title;let sub=e.querySelector('.node-sub');if(n.subtitle){if(!sub){sub=document.createElement('div');sub.className='node-sub';e.append(sub)}sub.textContent=n.subtitle}else if(sub)sub.remove()}}
-function renderConnections(){let box=$('#connections');if(!state.links.length){box.innerHTML='<div class="prop-empty">Belum ada koneksi.</div>';return}box.innerHTML=state.links.map((l,i)=>{let a=state.nodes.find(n=>n.id===l.from),b=state.nodes.find(n=>n.id===l.to);return `<div class="connection-item"><button class="danger" data-remove-link="${i}">Hapus</button><button data-edit-link="${i}" style="margin-right:5px">Edit label</button><b>${esc(a?.title||l.from)} → ${esc(b?.title||l.to)}</b><small>${esc(l.label||'Tanpa label port')}</small></div>`}).join('');$$('[data-edit-link]').forEach(b=>b.onclick=async()=>{const i=Number(b.dataset.editLink),link=state.links[i];if(!link)return;const a=state.nodes.find(n=>n.id===link.from),c=state.nodes.find(n=>n.id===link.to);const value=await uiPrompt(`Ubah keterangan garis:\n${a?.title||link.from} → ${c?.title||link.to}\n\nKosongkan jika ingin menghapus label.`,link.label||'');if(value===null)return;link.label=value.trim();markDirty();draw();toast('Keterangan koneksi diperbarui')});$$('[data-remove-link]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.removeLink);if(!state.links[i])return;state.links.splice(i,1);markDirty();draw()})}
-function deleteNode(id){state.nodes=state.nodes.filter(n=>n.id!==id);state.selectedNodes=state.selectedNodes.filter(x=>x!==id);state.links=state.links.filter(l=>l.from!==id&&l.to!==id);state.selected=null;markDirty();draw();toast('Perangkat dihapus')}
-async function chooseConnect(id){if(!state.connectFrom){state.connectFrom=id;toast('Pilih perangkat tujuan…');return}if(state.connectFrom!==id&&!state.links.some(l=>(l.from===state.connectFrom&&l.to===id)||(l.from===id&&l.to===state.connectFrom))){let label=await uiPrompt('Label koneksi / port (opsional):','');state.links.push({from:state.connectFrom,to:id,label:label||'',attach:'auto'});markDirty()}state.connectFrom=null;state.connectMode=false;$('#connectModeBtn').textContent='↗ Mode hubungkan';draw()}
-function addNode(kind,title,x,y){if(snapEnabled){x=snapToGrid(x);y=snapToGrid(y)}let n=newNode(kind,title||({isp:'Internet / ISP',router:'Router',switch:'Switch',server:'Server',pc:'PC / Laptop',wifi:'Access Point',camera:'IP Camera',phone:'IP Phone / PBX',firewall:'Firewall',generic:'Perangkat baru'}[kind]||'Perangkat baru'),x,y);state.nodes.push(n);state.selected=n.id;markDirty();draw();return n}
-let activePaletteDrag=null;function getPaletteDragData(dt){if(!dt)return null;let raw='';try{raw=dt.getData('application/netcanvas')||dt.getData('text/plain')}catch{}if(!raw)return activePaletteDrag;try{const d=JSON.parse(raw);return d&&d.kind?d:null}catch{return null}}
-$$('.palette-item').forEach(el=>{el.addEventListener('dragstart',e=>{if(document.body.classList.contains('viewer')){e.preventDefault();return}activePaletteDrag={kind:el.dataset.kind,title:el.dataset.title};el.classList.add('dragging');if(e.dataTransfer){const payload=JSON.stringify(activePaletteDrag);e.dataTransfer.setData('application/netcanvas',payload);e.dataTransfer.setData('text/plain',payload);e.dataTransfer.effectAllowed='copy';try{e.dataTransfer.setDragImage(el,Math.round(el.offsetWidth/2),Math.round(el.offsetHeight/2))}catch{}}$('#canvasWrap').classList.add('drop-target')});el.addEventListener('dragend',()=>{el.classList.remove('dragging');$('#canvasWrap').classList.remove('drop-target');activePaletteDrag=null});el.addEventListener('click',()=>{if(document.body.classList.contains('viewer'))return;let r=$('#viewport').getBoundingClientRect();let p=screenToWorld(r.left+r.width/2,r.top+r.height/2);addNode(el.dataset.kind,el.dataset.title,Math.round(p.x-82),Math.round(p.y-46));toast('Perangkat ditambahkan di tengah canvas')})});
-const dropSurface=$('#canvasWrap');dropSurface.addEventListener('dragenter',e=>{if(document.body.classList.contains('viewer'))return;const d=getPaletteDragData(e.dataTransfer);if(!d)return;e.preventDefault();dropSurface.classList.add('drop-target')});dropSurface.addEventListener('dragover',e=>{if(document.body.classList.contains('viewer'))return;const d=getPaletteDragData(e.dataTransfer);if(!d)return;e.preventDefault();if(e.dataTransfer)e.dataTransfer.dropEffect='copy';dropSurface.classList.add('drop-target')});dropSurface.addEventListener('dragleave',e=>{if(!dropSurface.contains(e.relatedTarget))dropSurface.classList.remove('drop-target')});dropSurface.addEventListener('drop',e=>{if(document.body.classList.contains('viewer'))return;const d=getPaletteDragData(e.dataTransfer);dropSurface.classList.remove('drop-target');if(!d)return;if(e.target.closest('.canvas-toolbar,.canvas-panel-toggle'))return;e.preventDefault();e.stopPropagation();const p=screenToWorld(e.clientX,e.clientY);const n=addNode(d.kind,d.title,Math.round(p.x-82),Math.round(p.y-46));state.selectedNodes=[n.id];state.selected=n.id;draw();toast(`${d.title||'Perangkat'} ditambahkan ke canvas`);activePaletteDrag=null;$$('.palette-item.dragging').forEach(el=>el.classList.remove('dragging'))});const marquee=document.createElement('div');marquee.className='selection-box';marquee.id='selectionBox';$('#canvas').append(marquee);
-$('#canvas').addEventListener('pointerdown',e=>{if(e.button!==0||spaceHeld||state.connectMode||state.tool==='freehand'||e.target.closest('.node,button,.palette-item,.zone-title,.zone-resize'))return;if(!['canvas','wires','zones','nodes','emptyHint'].includes(e.target.id)&&!e.target.classList.contains('empty-hint')&&!e.target.classList.contains('zone'))return;e.preventDefault();const p=screenToWorld(e.clientX,e.clientY);selectionSession={startX:p.x,startY:p.y,currentX:p.x,currentY:p.y,pointerId:e.pointerId,moved:false};suppressCanvasClick=true;marquee.style.display='block';marquee.style.left=p.x+'px';marquee.style.top=p.y+'px';marquee.style.width='0px';marquee.style.height='0px';viewportEl.setPointerCapture?.(e.pointerId)},true);
-window.addEventListener('pointermove',e=>{if(!selectionSession)return;const p=screenToWorld(e.clientX,e.clientY),s=selectionSession; s.currentX=p.x;s.currentY=p.y;s.moved=Math.abs(s.currentX-s.startX)>3||Math.abs(s.currentY-s.startY)>3;marquee.style.left=Math.min(s.startX,s.currentX)+'px';marquee.style.top=Math.min(s.startY,s.currentY)+'px';marquee.style.width=Math.abs(s.currentX-s.startX)+'px';marquee.style.height=Math.abs(s.currentY-s.startY)+'px'});
-window.addEventListener('pointerup',()=>{if(!selectionSession)return;const s=selectionSession;selectionSession=null;marquee.style.display='none';if(s.moved){const x1=Math.min(s.startX,s.currentX),x2=Math.max(s.startX,s.currentX),y1=Math.min(s.startY,s.currentY),y2=Math.max(s.startY,s.currentY);state.selectedNodes=state.nodes.filter(n=>{const el=$(`.node[data-id="${n.id}"]`),w=el?.offsetWidth||164,h=el?.offsetHeight||92;return n.x+w>=x1&&n.x<=x2&&n.y+h>=y1&&n.y<=y2}).map(n=>n.id);state.selectedZones=state.zones.filter(z=>z.x+z.w>=x1&&z.x<=x2&&z.y+z.h>=y1&&z.y<=y2).map(z=>z.id);state.selectedStrokes=(state.strokes||[]).map((st,i)=>{const a=(String(st.d||'').match(/-?\d+(?:\.\d+)?/g)||[]).map(Number),xs=a.filter((_,k)=>k%2===0),ys=a.filter((_,k)=>k%2===1);return {i,x1:Math.min(...xs),x2:Math.max(...xs),y1:Math.min(...ys),y2:Math.max(...ys)}}).filter(q=>Number.isFinite(q.x1)&&q.x2>=x1&&q.x1<=x2&&q.y2>=y1&&q.y1<=y2).map(q=>q.i);state.selectedStroke=state.selectedStrokes.length===1?state.selectedStrokes[0]:null;state.selectedLinks=state.links.map((l,i)=>{const a=state.nodes.find(n=>n.id===l.from),b=state.nodes.find(n=>n.id===l.to);return {i,a,b}}).filter(q=>q.a&&q.b&&Math.max(q.a.x,q.b.x)>=x1&&Math.min(q.a.x,q.b.x)<=x2&&Math.max(q.a.y,q.b.y)>=y1&&Math.min(q.a.y,q.b.y)<=y2).map(q=>q.i);state.selectedLink=state.selectedLinks.length===1?state.selectedLinks[0]:null;state.selected=state.selectedNodes.length===1&&state.selectedZones.length===0?state.selectedNodes[0]:null;state.selectedZone=state.selectedZones.length===1&&state.selectedNodes.length===0?state.selectedZones[0]:null;draw();const total=state.selectedNodes.length+state.selectedZones.length+state.selectedStrokes.length+state.selectedLinks.length;if(total)toast(`${total} objek dipilih: ${state.selectedNodes.length} perangkat, ${state.selectedZones.length} area, ${state.selectedLinks.length} koneksi, ${state.selectedStrokes.length} coretan`)}else{state.selected=null;state.selectedNodes=[];state.selectedZones=[];state.selectedZone=null;state.selectedLinks=[];state.selectedLink=null;state.selectedStrokes=[];state.selectedStroke=null;draw()}setTimeout(()=>suppressCanvasClick=false,0)});
-$('#canvas').addEventListener('click',e=>{if(suppressCanvasClick)return;if(e.target.id==='canvas'||e.target.id==='wires'||e.target.id==='zones'||e.target.id==='nodes'||e.target.classList.contains('empty-hint')){state.selected=null;state.selectedNodes=[];state.selectedZones=[];state.selectedZone=null;state.selectedLinks=[];state.selectedLink=null;state.selectedStrokes=[];state.selectedStroke=null;draw()}});
-$('#paletteSearch').oninput=e=>{$$('.palette-item').forEach(p=>p.style.display=p.dataset.title.toLowerCase().includes(e.target.value.toLowerCase())?'flex':'none')};$('#connectModeBtn').onclick=()=>{state.connectMode=!state.connectMode;state.connectFrom=null;$('#connectModeBtn').textContent=state.connectMode?'Pilih perangkat pertama…':'↗ Mode hubungkan';toast(state.connectMode?'Pilih perangkat sumber':'Mode koneksi selesai')};$('#addConnectionBtn').onclick=async()=>{if(state.nodes.length<2){toast('Tambahkan minimal dua perangkat');return}let from=await uiPrompt('ID atau nama perangkat sumber:\n'+state.nodes.map(n=>`${n.id}: ${n.title}`).join('\n'),state.selected||state.nodes[0].id);let a=state.nodes.find(n=>n.id===from||n.title===from);if(!a)return;let to=await uiPrompt('ID atau nama perangkat tujuan:\n'+state.nodes.map(n=>`${n.id}: ${n.title}`).join('\n'));let b=state.nodes.find(n=>n.id===to||n.title===to);if(!b||a.id===b.id)return;let label=await uiPrompt('Label port (opsional):','');state.links.push({from:a.id,to:b.id,label:label||'',attach:'auto'});markDirty();draw()};
-function applyViewportTransform(){let c=$('#canvas'),wrap=$('#canvasWrap');c.style.transform=`translate(${state.panX}px,${state.panY}px) scale(${state.zoom})`;$('#zoomLabel').textContent=Math.round(state.zoom*100)+'%';wrap.style.setProperty('--grid-x',`${state.panX%22}px`);wrap.style.setProperty('--grid-y',`${state.panY%22}px`);wrap.style.backgroundSize=`${22*state.zoom}px ${22*state.zoom}px`}
-function screenToWorld(clientX,clientY){let r=$('#viewport').getBoundingClientRect();return{x:(clientX-r.left-state.panX)/state.zoom,y:(clientY-r.top-state.panY)/state.zoom}}
-function setZoom(z,clientX,clientY){let vp=$('#viewport'),r=vp.getBoundingClientRect(),cx=clientX??(r.left+r.width/2),cy=clientY??(r.top+r.height/2);let world=screenToWorld(cx,cy);state.zoom=Math.max(.2,Math.min(2.5,z));state.panX=cx-r.left-world.x*state.zoom;state.panY=cy-r.top-world.y*state.zoom;applyViewportTransform()}
-function fit(){let vp=$('#viewport'),cw=$('#canvas');const items=[...state.nodes.map(n=>({x:n.x,y:n.y,w:164,h:110})),...state.zones.map(z=>({x:z.x,y:z.y,w:z.w,h:z.h}))];let minX=Math.min(0,...items.map(i=>i.x))-40,minY=Math.min(0,...items.map(i=>i.y))-40,maxX=Math.max(1200,...items.map(i=>i.x+i.w))+40,maxY=Math.max(800,...items.map(i=>i.y+i.h))+40;cw.style.width=Math.max(1200,maxX-minX)+'px';cw.style.height=Math.max(800,maxY-minY)+'px';let worldW=maxX-minX,worldH=maxY-minY;let z=Math.min((vp.clientWidth-100)/worldW,(vp.clientHeight-150)/worldH,1.15);state.zoom=Math.max(.12,z);state.panX=(vp.clientWidth-worldW*state.zoom)/2-minX*state.zoom;state.panY=(vp.clientHeight-worldH*state.zoom)/2-minY*state.zoom;applyViewportTransform()}
-$('#snapToggleBtn').onclick=()=>{snapEnabled=!snapEnabled;$('#snapToggleBtn').classList.toggle('active',snapEnabled);$('#snapToggleBtn').title=snapEnabled?'Snap ke grid aktif':'Snap ke grid nonaktif';try{localStorage.setItem('netcanvas-snap',snapEnabled?'1':'0')}catch{}toast(snapEnabled?'Snap ke grid aktif':'Snap ke grid nonaktif')};$('#guidesToggleBtn').onclick=()=>{guidesEnabled=!guidesEnabled;$('#guidesToggleBtn').classList.toggle('active',guidesEnabled);$('#guidesToggleBtn').title=guidesEnabled?'Panduan alignment aktif':'Panduan alignment nonaktif';if(!guidesEnabled)clearAlignmentGuides();try{localStorage.setItem('netcanvas-guides',guidesEnabled?'1':'0')}catch{}toast(guidesEnabled?'Panduan alignment aktif':'Panduan alignment nonaktif')};try{snapEnabled=localStorage.getItem('netcanvas-snap')!=='0';guidesEnabled=localStorage.getItem('netcanvas-guides')!=='0';$('#snapToggleBtn').classList.toggle('active',snapEnabled);$('#guidesToggleBtn').classList.toggle('active',guidesEnabled)}catch{}$('#fitBtn').onclick=fit;$('#zoomFit').onclick=fit;$('#zoomIn').onclick=()=>setZoom(state.zoom+.1);$('#zoomOut').onclick=()=>setZoom(state.zoom-.1);
-// Wheel zoom is anchored under the pointer; Ctrl/Cmd+wheel is not required.
-$('#viewport').addEventListener('wheel',e=>{e.preventDefault();let factor=Math.exp(-e.deltaY*.0015);setZoom(state.zoom*factor,e.clientX,e.clientY)},{passive:false});
-// Pan with Space+drag, middle mouse drag, or right mouse drag.
-const wrapEl=$('#canvasWrap'),viewportEl=$('#viewport');function beginPan(e){if(!(spaceHeld||e.button===1||e.button===2))return;if(e.target.closest('button,.palette-item'))return;if(e.target.closest('.node')&&!spaceHeld&&e.button===0)return;e.preventDefault();panSession={x:e.clientX,y:e.clientY,panX:state.panX,panY:state.panY,pointerId:e.pointerId};wrapEl.classList.add('is-panning');viewportEl.setPointerCapture?.(e.pointerId)}
-viewportEl.addEventListener('pointerdown',beginPan);window.addEventListener('pointermove',e=>{if(!panSession)return;state.panX=panSession.panX+e.clientX-panSession.x;state.panY=panSession.panY+e.clientY-panSession.y;applyViewportTransform()});window.addEventListener('pointerup',()=>{if(panSession){panSession=null;wrapEl.classList.remove('is-panning')}});viewportEl.addEventListener('contextmenu',e=>{if(spaceHeld||panSession)e.preventDefault()});
-// Floating canvas tools: select, connect, freehand annotation, and eraser.
-function setTool(tool){state.tool=tool;['Select','Connect','Freehand','Eraser'].forEach(n=>$('#tool'+n)?.classList.toggle('active',tool===({Select:'select',Connect:'connect',Freehand:'freehand',Eraser:'eraser'}[n])));if(tool==='connect'){state.connectMode=true;state.connectFrom=null;$('#connectModeBtn').textContent='Pilih perangkat pertama…';toast('Klik perangkat sumber lalu perangkat tujuan')}else{state.connectMode=false;state.connectFrom=null;$('#connectModeBtn').textContent='↗ Mode hubungkan';if(tool==='freehand')toast('Oret bebas aktif: tarik mouse di area kosong kanvas');if(tool==='eraser')toast('Eraser aktif: klik/seret pada coretan untuk menghapusnya')}}
-$('#toolSelect').onclick=()=>setTool('select');$('#toolConnect').onclick=()=>setTool('connect');$('#toolFreehand').onclick=()=>setTool(state.tool==='freehand'?'select':'freehand');$('#toolEraser').onclick=()=>setTool(state.tool==='eraser'?'select':'eraser');
-async function deleteSelectedLink(){if(state.selectedLink===null||!state.links[state.selectedLink]){toast('Klik garis koneksi dahulu untuk memilihnya');return}const l=state.links[state.selectedLink];if(!(await uiConfirm('Hapus koneksi ini?',{title:'Hapus koneksi'})))return;state.links.splice(state.selectedLink,1);state.selectedLink=null;markDirty();draw();toast('Koneksi dihapus')}
-let freehandSession=null,eraserSession=null;
-function pointSegmentDistance(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,len2=dx*dx+dy*dy;if(!len2)return Math.hypot(px-ax,py-ay);const t=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/len2));return Math.hypot(px-(ax+t*dx),py-(ay+t*dy))}
-function strokeHit(stroke,x,y,radius){if(!stroke._pts){const nums=(String(stroke.d||'').match(/-?\d+(?:\.\d+)?(?:e[-+]?\d+)?/gi)||[]).map(Number);const pts=[];for(let i=0;i+1<nums.length;i+=2)pts.push({x:nums[i],y:nums[i+1]});stroke._pts=pts;}const pts=stroke._pts;if(pts.length<2)return false;for(let i=0;i<pts.length-1;i++){if(pointSegmentDistance(x,y,pts[i].x,pts[i].y,pts[i+1].x,pts[i+1].y)<=radius)return true;}return Math.hypot(x-pts[0].x,y-pts[0].y)<=radius;}
-function eraseAt(x,y){const radius=18/Math.max(.25,state.zoom||1);const strokes=state.strokes||[];const kept=strokes.filter(st=>!strokeHit(st,x,y,radius));if(kept.length!==strokes.length){state.strokes=kept;state.selectedStroke=null;eraserSession.changed=true;draw()}}
-$('#canvas').addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('.node,.zone-title,button'))return;if(state.tool==='eraser'){e.preventDefault();eraserSession={changed:false,pointerId:e.pointerId};const p=screenToWorld(e.clientX,e.clientY);eraseAt(p.x,p.y);$('#viewport').setPointerCapture?.(e.pointerId);return}if(state.tool!=='freehand')return;e.preventDefault();const p=screenToWorld(e.clientX,e.clientY);freehandSession={d:`M ${p.x} ${p.y}`,pointerId:e.pointerId};const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('class','freehand-path');path.setAttribute('d',freehandSession.d);$('#wires').append(path);freehandSession.el=path;$('#viewport').setPointerCapture?.(e.pointerId)} ,true);
-window.addEventListener('pointermove',e=>{if(freehandSession){const p=screenToWorld(e.clientX,e.clientY);freehandSession.d+=` L ${p.x} ${p.y}`;freehandSession.el.setAttribute('d',freehandSession.d)}if(eraserSession){const p=screenToWorld(e.clientX,e.clientY);eraseAt(p.x,p.y)}});
-window.addEventListener('pointerup',()=>{if(freehandSession){const s=freehandSession;freehandSession=null;if(s.d.split('L').length>2){state.strokes=state.strokes||[];state.strokes.push({d:s.d});markDirty();draw()}else s.el.remove()}if(eraserSession){const s=eraserSession;eraserSession=null;if(s.changed){markDirty();draw();toast('Coretan dihapus · Ctrl+Z untuk undo')}}});
-// Workspace panels can be collapsed to maximize canvas space.
-const workspaceEl=document.querySelector('.workspace');
-function setPanelVisibility(which, visible, persist=true){const cls=which==='left'?'hide-left':'hide-right';workspaceEl.classList.toggle(cls,!visible);workspaceEl.dataset[which==='left'?'devicesHidden':'propertiesHidden']=String(!visible);const btn=document.getElementById(which==='left'?'toggleDevices':'toggleProperties');if(btn){btn.classList.toggle('active',!visible);btn.setAttribute('aria-pressed',String(!visible));btn.title=(visible?'Sembunyikan ':'Tampilkan ')+(which==='left'?'panel perangkat':'panel properti objek')}if(persist)localStorage.setItem('netcanvas-panel-'+which,visible?'show':'hide');syncCanvasPanelToggles();setTimeout(()=>{if(typeof applyViewportTransform==='function')applyViewportTransform()},190)}
-const savedLeft=localStorage.getItem('netcanvas-panel-left')!=='hide';const savedRight=localStorage.getItem('netcanvas-panel-right')!=='hide';setPanelVisibility('left',savedLeft,false);setPanelVisibility('right',savedRight,false);
-document.getElementById('toggleDevices').addEventListener('click',()=>setPanelVisibility('left',workspaceEl.classList.contains('hide-left')));
-document.getElementById('toggleProperties').addEventListener('click',()=>{if(window.innerWidth<=1000){workspaceEl.classList.toggle('show-props-drawer');return}setPanelVisibility('right',workspaceEl.classList.contains('hide-right'))});
-function syncCanvasPanelToggles(){const leftHidden=workspaceEl.classList.contains('hide-left'),rightHidden=workspaceEl.classList.contains('hide-right'),lb=document.getElementById('canvasToggleDevices'),rb=document.getElementById('canvasToggleProperties');lb.title=(leftHidden?'Tampilkan':'Sembunyikan')+' panel perangkat';rb.title=(rightHidden?'Tampilkan':'Sembunyikan')+' panel properti';lb.setAttribute('aria-label',lb.title);rb.setAttribute('aria-label',rb.title);lb.setAttribute('aria-pressed',String(leftHidden));rb.setAttribute('aria-pressed',String(rightHidden));lb.classList.toggle('active',leftHidden);rb.classList.toggle('active',rightHidden)}
-document.getElementById('canvasToggleDevices').addEventListener('click',()=>setPanelVisibility('left',workspaceEl.classList.contains('hide-left')));
-document.getElementById('canvasToggleProperties').addEventListener('click',()=>{if(window.innerWidth<=1000){workspaceEl.classList.toggle('show-props-drawer');return}setPanelVisibility('right',workspaceEl.classList.contains('hide-right'))});
-syncCanvasPanelToggles();
-const savedTheme=localStorage.getItem('netcanvas-theme')||'dark';function applyTheme(theme){document.body.dataset.theme=theme;localStorage.setItem('netcanvas-theme',theme);$('#themeToggle').innerHTML=(theme==='dark'?'☀️':'🌙')+' <span class="theme-toggle-label">'+(theme==='dark'?'Light mode':'Dark mode')+'</span>';$('#themeToggle').title=theme==='dark'?'Beralih ke light mode':'Beralih ke dark mode';$('#themeToggle').setAttribute('aria-label',$('#themeToggle').title)}applyTheme(savedTheme);$('#themeToggle').onclick=()=>applyTheme(document.body.dataset.theme==='dark'?'light':'dark');
-function serialize(){return {format:'NetCanvas',version:1,projectName:$('#projectName').value,nodes:state.nodes,links:state.links,zones:state.zones,strokes:(state.strokes||[]).map(({d})=>({d}))}}
-$('#saveBtn').onclick=()=>window.saveServer?.(true);$('#projectName').oninput=markDirty;
-function download(name,text,type='application/json'){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}function toMermaid(){let s='flowchart LR\n';for(let n of state.nodes)s+=`  ${safeId(n.id)}["${n.title.replace(/"/g,"'")}${n.ip?'\\n'+n.ip:''}"]\n`;for(let l of state.links)s+=`  ${safeId(l.from)} ---${l.label?`|"${l.label.replace(/"/g,"'")}"|`:''} ${safeId(l.to)}\n`;return s}function safeId(s){return String(s).replace(/[^\w]/g,'_')}
-$('#exportBtn').onclick=()=>{$('#exportText').value=JSON.stringify(serialize(),null,2);$('#exportModal').classList.add('open')};$('#downloadJsonBtn').onclick=()=>download('netcanvas-project.json',JSON.stringify(serialize(),null,2));$('#downloadMermaidBtn').onclick=()=>download('network-topology.mmd',toMermaid(),'text/plain');$('#downloadSvgBtn').onclick=()=>{let clone=$('#wires').cloneNode(true);clone.setAttribute('xmlns','http://www.w3.org/2000/svg');clone.setAttribute('width','1500');clone.setAttribute('height','980');let bg=document.createElementNS('http://www.w3.org/2000/svg','rect');bg.setAttribute('width','100%');bg.setAttribute('height','100%');bg.setAttribute('fill','#0a1120');clone.prepend(bg);for(let n of state.nodes){let g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=`<rect x="${n.x}" y="${n.y}" width="164" height="92" rx="14" fill="#192943" stroke="${n.color||'#3b4c6b'}"/><text x="${n.x+82}" y="${n.y+43}" fill="#eef4ff" font-size="12" text-anchor="middle">${esc(n.title)}</text><text x="${n.x+82}" y="${n.y+62}" fill="#91a4c4" font-size="10" text-anchor="middle">${esc(n.subtitle||n.ip||'')}</text>`;clone.append(g)}download('network-topology.svg',new XMLSerializer().serializeToString(clone),'image/svg+xml')};$('#copyExportBtn').onclick=async()=>{try{await navigator.clipboard.writeText($('#exportText').value);toast('JSON disalin')}catch{toast('Salin teks tidak tersedia di browser ini')}};
-$('#importBtn').onclick=()=>{$('#importModal').classList.add('open');$('#mermaidInput').value=''};$$('[data-close]').forEach(b=>b.onclick=()=>$('#'+b.dataset.close).classList.remove('open'));$$('.modal-backdrop').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));$('#loadSampleBtn').onclick=()=>$('#mermaidInput').value=SAMPLE;
-$('#runImportBtn').onclick=()=>{let src=$('#mermaidInput').value.trim();if(!src){toast('Tempel kode Mermaid terlebih dahulu');return}if(src.trim().startsWith('{')){try{let d=JSON.parse(src);if(!d.nodes||!d.links)throw Error();state.nodes=d.nodes;state.links=d.links;state.zones=d.zones||[];state.selected=null;state.selectedNodes=[];state.selectedZones=[];state.selectedZone=null;seq=Math.max(1,...state.nodes.map(n=>parseInt(String(n.id).replace(/\D/g,''))||0))+1;if(d.projectName)$('#projectName').value=d.projectName;state.selected=null;markDirty();draw();$('#importModal').classList.remove('open');fit();toast('Proyek JSON berhasil dibuka');return}catch{toast('Format JSON proyek tidak valid');return}}let d=parseMermaid(src);if(!d.nodes.length){toast('Node tidak ditemukan. Periksa sintaks Mermaid.');return}state.nodes=d.nodes.map((n,i)=>({...n,id:'n'+(i+1),x:n.x+80,y:n.y+50,subtitle:n.kind==='router'?'Network gateway':n.kind==='isp'?'Internet uplink':'',ip:'',note:'',color:''}));seq=state.nodes.length+1;let lookup=new Map(d.nodes.map((n,i)=>[n.id,state.nodes[i].id]));state.links=d.links.map(l=>({from:lookup.get(l.from),to:lookup.get(l.to),label:l.label||''})).filter(l=>l.from&&l.to);state.zones=d.zones.map(z=>({...z,x:z.x+80,y:z.y+50}));state.selected=null;markDirty();draw();$('#importModal').classList.remove('open');fit();toast(`${state.nodes.length} perangkat dan ${state.links.length} koneksi diimpor`)};
-let netCanvasClipboard=null;
-function collectSelection(){
- const nodeIds=new Set(state.selectedNodes||[]),zoneIds=new Set(state.selectedZones||[]),strokeIds=new Set(state.selectedStrokes||[]);
- if(state.selected&&nodeIds.size===0)nodeIds.add(state.selected);
- if(state.selectedZone&&zoneIds.size===0)zoneIds.add(state.selectedZone);
- if(state.selectedStroke!==null&&strokeIds.size===0)strokeIds.add(state.selectedStroke);
- const linkIds=new Set(state.selectedLinks||[]);if(state.selectedLink!==null)linkIds.add(state.selectedLink);
- const nodes=state.nodes.filter(n=>nodeIds.has(n.id)),zones=state.zones.filter(z=>zoneIds.has(z.id)),strokes=(state.strokes||[]).filter((_,i)=>strokeIds.has(i));
- const links=state.links.filter((l,i)=>linkIds.has(i)||(nodeIds.has(l.from)&&nodeIds.has(l.to)));
- links.forEach(l=>{for(const id of [l.from,l.to]){const n=state.nodes.find(q=>q.id===id);if(n&&!nodes.some(q=>q.id===id)){nodes.push(n);nodeIds.add(id);}}});
- return {nodes,zones,strokes,links};
-}
-function copySelection(){const c=collectSelection();if(!c.nodes.length&&!c.zones.length&&!c.strokes.length&&!c.links.length){toast('Pilih objek terlebih dahulu untuk menyalin');return false;}netCanvasClipboard=JSON.parse(JSON.stringify(c));toast(`Disalin: ${c.nodes.length} perangkat, ${c.zones.length} area, ${c.links.length} koneksi, ${c.strokes.length} coretan`);return true;}
-function pasteSelection(){if(document.body.classList.contains('viewer')){toast('Akun ini hanya dapat melihat diagram');return;}if(!netCanvasClipboard){toast('Clipboard kosong. Gunakan Ctrl+C terlebih dahulu');return;}const c=JSON.parse(JSON.stringify(netCanvasClipboard)),idMap=new Map(),zoneMap=new Map();c.nodes.forEach(n=>{const old=n.id;n.id='n'+(seq++);idMap.set(old,n.id);n.x=(Number(n.x)||0)+28;n.y=(Number(n.y)||0)+28;state.nodes.push(n)});c.zones.forEach(z=>{let k=1;while(state.zones.some(q=>q.id==='zone'+k))k++;const old=z.id;z.id='zone'+k;zoneMap.set(old,z.id);z.x=(Number(z.x)||0)+28;z.y=(Number(z.y)||0)+28;state.zones.push(z)});c.links.forEach(l=>{if(idMap.has(l.from)&&idMap.has(l.to))state.links.push({...l,from:idMap.get(l.from),to:idMap.get(l.to)});});const pastedStrokeIndexes=[];c.strokes.forEach(st=>{st.d=translateStrokePath(st.d,28,28);state.strokes.push(st);pastedStrokeIndexes.push(state.strokes.length-1)});state.selectedNodes=[...idMap.values()];state.selected=state.selectedNodes.length===1?state.selectedNodes[0]:null;state.selectedZones=[...zoneMap.values()];state.selectedZone=state.selectedZones.length===1&&state.selectedNodes.length===0?state.selectedZones[0]:null;state.selectedStrokes=pastedStrokeIndexes;state.selectedStroke=pastedStrokeIndexes.length===1?pastedStrokeIndexes[0]:null;state.selectedLinks=[];state.selectedLink=null;markDirty();draw();toast('Objek ditempel dengan offset 28 px');}
-function duplicateSelection(){if(!copySelection())return;pasteSelection();toast('Duplikasi berhasil');}
-$('#newBtn').onclick=async()=>{if(state.dirty&&!(await uiConfirm('Perubahan belum disimpan. Buat proyek baru?',{title:'Buat proyek baru'})))return;state={nodes:[],links:[],strokes:[],selectedLink:null,tool:'select',zones:[],selected:null,selectedNodes:[],selectedZones:[],selectedZone:null,connectMode:false,connectFrom:null,zoom:.82,panX:0,panY:0,dirty:false};undoHistory=[];redoHistory=[];$('#projectName').value='Untitled network';lastHistorySnapshot=contentSnapshot();draw();fit();toast('Kanvas baru siap')};document.addEventListener('keydown',async e=>{const typing=['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)||document.activeElement.isContentEditable;if(e.code==='Space'&&!typing){spaceHeld=true;wrapEl.classList.add('space-pan');e.preventDefault()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!typing){e.preventDefault();if(e.shiftKey)redoLastChange();else undoLastChange();return}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'&&!typing){e.preventDefault();redoLastChange();return}if(typing)return;if((e.key==='Delete'||e.key==='Backspace')&&!typing&&((state.selectedNodes.length+state.selectedZones.length+(state.selectedStrokes||[]).length+(state.selectedLinks||[]).length)>1)){e.preventDefault();if(document.body.classList.contains('viewer'))return;const ns=[...(state.selectedNodes||[])],zs=[...(state.selectedZones||[])],ss=[...(state.selectedStrokes||[])],ls=[...(state.selectedLinks||[])];if(!(await uiConfirm(`Hapus ${ns.length+zs.length+ss.length+ls.length} objek terpilih? Koneksi perangkat yang ikut terhapus juga akan dihapus.`,{title:'Hapus objek terpilih'})))return;state.nodes=state.nodes.filter(n=>!ns.includes(n.id));state.links=state.links.filter((l,i)=>!ls.includes(i)&&!ns.includes(l.from)&&!ns.includes(l.to));state.zones=state.zones.filter(z=>!zs.includes(z.id));state.strokes=(state.strokes||[]).filter((_,i)=>!ss.includes(i));state.selected=null;state.selectedNodes=[];state.selectedZones=[];state.selectedZone=null;state.selectedStroke=null;state.selectedStrokes=[];state.selectedLink=null;state.selectedLinks=[];markDirty();draw();toast('Objek terpilih dihapus · Ctrl+Z untuk undo');return;}if((e.key==='Delete'||e.key==='Backspace')&&state.selectedStroke!==null&&state.strokes?.[state.selectedStroke]){e.preventDefault();state.strokes.splice(state.selectedStroke,1);state.selectedStroke=null;markDirty();draw();toast('Coretan dihapus · Ctrl+Z untuk undo')}else if((e.key==='Delete'||e.key==='Backspace')&&state.selectedLink!==null&&state.links[state.selectedLink]){e.preventDefault();await deleteSelectedLink()}else if((e.key==='Delete'||e.key==='Backspace')&&state.selectedZones?.length>1){e.preventDefault();if(await uiConfirm(`Hapus ${state.selectedZones.length} area terpilih? Perangkat di dalamnya tidak ikut dihapus.`,{title:'Hapus area terpilih'})){state.zones=state.zones.filter(z=>!state.selectedZones.includes(z.id));state.selectedZones=[];state.selectedZone=null;markDirty();draw();toast('Area terpilih dihapus')}}else if((e.key==='Delete'||e.key==='Backspace')&&state.selectedZone){e.preventDefault();await deleteZone(state.selectedZone)}else if((e.key==='Delete'||e.key==='Backspace')&&state.selectedNodes.length>1){e.preventDefault();if(await uiConfirm(`Hapus ${state.selectedNodes.length} perangkat terpilih beserta koneksinya?`,{title:'Hapus perangkat terpilih'})){const ids=[...state.selectedNodes];ids.forEach(id=>{state.nodes=state.nodes.filter(n=>n.id!==id);state.links=state.links.filter(l=>l.from!==id&&l.to!==id)});state.selectedNodes=[];state.selected=null;markDirty();draw();toast('Perangkat terpilih dihapus')}}else if((e.key==='Delete'||e.key==='Backspace')&&state.selected){e.preventDefault();deleteNode(state.selected)}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='c'&&!typing){e.preventDefault();copySelection();return}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='v'&&!typing){e.preventDefault();pasteSelection();return}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='d'&&!typing){e.preventDefault();duplicateSelection();return}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();if(typeof window.saveServer==='function')window.saveServer(true)}if((e.ctrlKey||e.metaKey)&&e.key==='0'){e.preventDefault();fit()}if((e.ctrlKey||e.metaKey)&&(e.key==='+'||e.key==='=')){e.preventDefault();setZoom(state.zoom+.1)}if((e.ctrlKey||e.metaKey)&&e.key==='-'){e.preventDefault();setZoom(state.zoom-.1)}if(e.key.toLowerCase()==='v')setTool('select');if(e.key.toLowerCase()==='c')setTool('connect');if(e.key.toLowerCase()==='d')setTool('freehand');if(e.key.toLowerCase()==='e')setTool('eraser');if(e.key==='Escape'){setTool('select');state.connectMode=false;state.connectFrom=null;$('#connectModeBtn').textContent='↗ Mode hubungkan';panSession=null;wrapEl.classList.remove('is-panning')}});
-function tidySelectedConnection(){
- if(!canEdit())return;
- const idx=state.selectedLink;
- const link=idx!==null&&idx!==undefined?state.links[idx]:null;
- if(!link){toast('Pilih satu garis terlebih dahulu');return}
- const before=contentSnapshot();
- const hadManualPoints=Array.isArray(link.points)&&link.points.length>0;
- // Preserve the endpoints and their custom anchors; discard only manual bend points.
- // connectorGeometry() will create a fresh orthogonal route based on those endpoints.
- delete link.points;
- const after=contentSnapshot();
- if(after===before){draw();renderProperties();toast('Garis sudah menggunakan rute otomatis');return}
- markDirty();
- draw();
- renderProperties();
- toast('Garis dirapikan · titik belok manual dihapus, titik sambung dipertahankan');
-}
-const contextMenuEl=$('#canvasContextMenu');
-function hideCanvasContextMenu(){contextMenuEl.classList.remove('open')}
-function showCanvasContextMenu(ev){ev.preventDefault();const target=ev.target;const node=target.closest?.('.node');const wire=target.closest?.('.wire');const wireHandle=target.closest?.('.wire-endpoint-handle, .wire-waypoint');const stroke=target.closest?.('.freehand-path');const wireContext=!!wire||!!(wireHandle&&state.selectedLink!==null&&state.selectedLink!==undefined)||(!node&&!stroke&&state.selectedLink!==null&&state.selectedLink!==undefined);if(node){const id=node.dataset.id;if(!state.selectedNodes.includes(id)||state.selectedNodes.length<2)selectNode(id,ev.shiftKey)}else if(wire){const idx=Number(wire.dataset.linkIndex);if(!(state.selectedLinks||[]).includes(idx)&&state.selectedLink!==idx){state.selectedLink=idx;state.selectedLinks=[];state.selected=null;state.selectedNodes=[];state.selectedZones=[];state.selectedZone=null;state.selectedStroke=null;state.selectedStrokes=[];draw()}}else if(stroke){const idx=Number(stroke.dataset.strokeIndex);if(!(state.selectedStrokes||[]).includes(idx)&&state.selectedStroke!==idx){state.selectedStroke=idx;state.selectedStrokes=[];state.selected=null;state.selectedNodes=[];state.selectedZones=[];state.selectedZone=null;state.selectedLink=null;state.selectedLinks=[];draw()}}contextMenuEl.querySelector('[data-context-action="redo"]').disabled=!redoHistory.length;contextMenuEl.querySelector('[data-context-action="undo"]').disabled=!undoHistory.length;contextMenuEl.querySelector('[data-context-action="paste"]').disabled=!netCanvasClipboard;contextMenuEl.classList.toggle('has-wire',wireContext&&state.selectedLink!==null&&state.selectedLink!==undefined&&!!state.links[state.selectedLink]);const tidyBtn=contextMenuEl.querySelector('[data-context-action="tidy-wire"]');if(tidyBtn)tidyBtn.disabled=!canEdit()||state.selectedLink===null||state.selectedLink===undefined||!state.links[state.selectedLink];const x=Math.min(ev.clientX,window.innerWidth-230),y=Math.min(ev.clientY,window.innerHeight-250);contextMenuEl.style.left=Math.max(4,x)+'px';contextMenuEl.style.top=Math.max(4,y)+'px';contextMenuEl.classList.add('open')}
-$('#canvasWrap').addEventListener('contextmenu',showCanvasContextMenu);
-contextMenuEl.addEventListener('click',ev=>{const b=ev.target.closest('[data-context-action]');if(!b)return;hideCanvasContextMenu();const a=b.dataset.contextAction;if(a==='tidy-wire')tidySelectedConnection();else if(a==='undo')undoLastChange();else if(a==='redo')redoLastChange();else if(a==='copy')copySelection();else if(a==='paste')pasteSelection();else if(a==='duplicate')duplicateSelection();else if(a==='delete')document.dispatchEvent(new KeyboardEvent('keydown',{key:'Delete',bubbles:true}));});
-document.addEventListener('pointerdown',ev=>{if(!contextMenuEl.contains(ev.target))hideCanvasContextMenu()});window.addEventListener('resize',hideCanvasContextMenu);
-document.addEventListener('keyup',e=>{if(e.code==='Space'){spaceHeld=false;wrapEl.classList.remove('space-pan')}});window.addEventListener('blur',()=>{spaceHeld=false;panSession=null;wrapEl.classList.remove('space-pan','is-panning')});
-$('#addZoneBtn').onclick=async()=>{if(!canEdit())return;let title=await uiPrompt('Masukkan nama untuk area jaringan.','Area jaringan baru',{title:'Tambah area',placeholder:'Nama area'});if(!title||!title.trim())return;let i=1;while(state.zones.some(z=>z.id==='zone'+i))i++;const z={id:'zone'+i,title:title.trim(),x:100+state.zones.length*80,y:100+state.zones.length*60,w:350,h:260};state.zones.push(z);state.selected=null;state.selectedNodes=[];state.selectedZone=z.id;markDirty();draw();toast('Area ditambahkan — tarik judul untuk memindahkan')};
-undoHistory=[];lastHistorySnapshot=contentSnapshot();draw();setTimeout(fit,80);
-</script>
+  <aside class="sidebar">
+    <div class="section-title">Katalog Perangkat</div>
+    <input class="search" id="paletteSearch" placeholder="Cari router, switch, firewall…">
+    <div id="paletteContainer"></div>
+    <div class="divider"></div>
+    <div class="section-title">Aksi Kanvas</div>
+    <button type="button" id="autoLayoutBtn" style="width:100%;margin-bottom:7px">✦ Rapikan Auto-Layout</button>
+    <button type="button" id="fitBtn" style="width:100%;margin-bottom:7px">⌗ Sesuaikan tampilan</button>
+    <button type="button" id="connectModeBtn" style="width:100%;margin-bottom:7px">↗ Mode hubungkan</button>
+    <button type="button" id="addZoneBtn" style="width:100%">▱ Tambah area / zona</button>
+    <div class="sidebar-note">
+      <strong>Tips cepat</strong>
+      Tarik perangkat ke kanvas atau klik untuk menambah di tengah. <code>Ctrl+F</code> cari IP/perangkat, <code>Shift+klik</code> multi-pilih &amp; Align, dobel-klik garis untuk belokan.
+    </div>
+  </aside>
 
-<style>
-/* LAN edition: auth, project manager and user manager */
-.account-badge{font-size:11px;color:var(--muted);padding:7px 9px;border:1px solid var(--line);border-radius:9px;white-space:nowrap}
-#authGate{position:fixed;inset:0;z-index:100;background:radial-gradient(ellipse at 25% 0%,#243d70 0,transparent 45%),#080e1b;display:grid;place-items:center;padding:20px}
-.auth-card{width:min(430px,100%);padding:30px;background:#111a2c;border:1px solid #30415e;border-radius:22px;box-shadow:0 30px 90px #0008;color:#e8eefb}
-.auth-brand{display:flex;align-items:center;gap:12px;margin-bottom:22px}.auth-logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(145deg,#4285f4,#7c5cff);display:grid;place-items:center;font-size:24px}.auth-card h2{margin:0;font-size:23px;letter-spacing:-.6px}.auth-card p{color:#91a0bb;font-size:13px;line-height:1.6;margin:6px 0 22px}.auth-card label{display:block;font-size:12px;color:#aab8d0;margin:13px 0 6px}.auth-card input{width:100%;box-sizing:border-box;padding:12px 13px;border:1px solid #33425d;border-radius:10px;background:#0b1220;color:#fff;outline:none}.auth-card input:focus{border-color:#6ea8fe}.auth-card button{width:100%;margin-top:18px;padding:12px}.auth-error{display:none;padding:10px 12px;border-radius:9px;background:#492535;color:#ffd5df;font-size:12px;margin-top:12px}.auth-foot{font-size:11px;color:#71819c;margin-top:18px;text-align:center}
-.manager-list{display:grid;gap:8px;max-height:360px;overflow:auto}.manager-row{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}.manager-row .manager-info{flex:1;min-width:0}.manager-row strong{display:block;font-size:13px;overflow-wrap:anywhere}.manager-row small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.manager-row .row-actions{display:flex;gap:6px;flex-wrap:wrap}.manager-row button{padding:6px 9px;font-size:11px}.role-chip{font-size:10px;padding:4px 7px;border-radius:7px;background:#203653;color:#a9cbff;white-space:nowrap}.manager-form{border-top:1px solid var(--line);padding-top:16px;margin-top:16px}.manager-form .field{margin-bottom:10px}.manager-form .field input,.manager-form .field select{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--surface-input,#111d31);color:var(--text)}.manager-form .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.viewer .palette-item{pointer-events:none;opacity:.55;cursor:not-allowed}.viewer #properties{pointer-events:none;opacity:.85}.viewer #newBtn,.viewer #importBtn,.viewer #saveBtn,.viewer #connectModeBtn,.viewer #addZoneBtn{display:none!important}.viewer .zone-resize{display:none!important}.viewer #projectName{pointer-events:none}.viewer .node{cursor:default}.viewer #usersBtn{display:none!important}
-body[data-theme="light"] #authGate{background:radial-gradient(ellipse at 25% 0%,#dce8ff 0,transparent 45%),#eef3fb}body[data-theme="light"] .auth-card{background:#fff;border-color:#d8e1ef;color:#1b2940;box-shadow:0 30px 90px #1e33551f}body[data-theme="light"] .auth-card p,body[data-theme="light"] .auth-card label{color:#687991}body[data-theme="light"] .auth-card input{background:#f7f9fd;color:#1b2940;border-color:#d9e1ee}body[data-theme="light"] .auth-foot{color:#7a8aa2}
-@media(max-width:650px){.account-badge{display:none}.manager-form .form-grid{grid-template-columns:1fr}}
-</style>
-<div id="authGate" style="display:none"><form class="auth-card" id="loginForm"><div class="auth-brand"><div class="auth-logo">⌘</div><div><h2>NetCanvas</h2><div style="color:#91a0bb;font-size:12px;margin-top:3px">Network Topology Studio</div></div></div><p>Masuk untuk membuka dan mengelola topologi jaringan kantor bersama tim Anda.</p><label for="loginUsername">Username</label><input id="loginUsername" name="username" autocomplete="username" required autofocus><label for="loginPassword">Password</label><input id="loginPassword" name="password" type="password" autocomplete="current-password" required><div class="auth-error" id="loginError"></div><button class="primary" type="submit" id="loginSubmit">Masuk ke NetCanvas</button><div class="auth-foot">Penyimpanan terpusat · Akses sesuai peran pengguna</div></form></div>
-<div class="modal-backdrop" id="projectsModal" role="dialog" aria-modal="true" aria-labelledby="projectsModalTitle"><div class="modal"><div class="modal-head"><h2 id="projectsModalTitle">Proyek jaringan</h2><button data-close="projectsModal" aria-label="Tutup">✕</button></div><div class="modal-body"><p>Pilih proyek yang ingin dibuka. Semua proyek tersimpan di database server kantor.</p><div id="projectList" class="manager-list"></div></div><div class="modal-foot"><span class="kbd">Shared database</span><div class="right"><button data-close="projectsModal">Tutup</button><button class="primary" id="createProjectBtn">+ Proyek baru</button></div></div></div></div>
-<div class="modal-backdrop" id="usersModal" role="dialog" aria-modal="true" aria-labelledby="usersModalTitle"><div class="modal"><div class="modal-head"><h2 id="usersModalTitle">Manajemen pengguna</h2><button data-close="usersModal" aria-label="Tutup">✕</button></div><div class="modal-body"><p>Atur siapa yang dapat mengedit topologi. Password minimal 12 karakter.</p><div id="userList" class="manager-list"></div><form class="manager-form" id="createUserForm"><h3 style="font-size:13px;margin:0 0 10px">Tambah pengguna</h3><div class="form-grid"><div class="field"><label>Username</label><input id="newUsername" required minlength="3" autocomplete="off" pattern="[A-Za-z0-9_.-]{3,80}"></div><div class="field"><label>Nama tampilan</label><input id="newDisplayName" required></div><div class="field"><label>Password (min. 12 karakter)</label><input id="newUserPassword" type="password" required minlength="12" autocomplete="new-password"></div><div class="field"><label>Role</label><select id="newUserRole"><option value="viewer">Viewer — hanya melihat</option><option value="editor">Editor — edit proyek</option><option value="admin">Admin — kelola semua</option></select></div></div><button class="primary" type="submit">Buat pengguna</button><div class="auth-error" id="userFormError"></div></form></div><div class="modal-foot"><span class="kbd">Admin only</span><div class="right"><button data-close="usersModal">Tutup</button></div></div></div></div>
-<script>
-(() => {
-  const API='api.php'; let currentUser=null, csrf='', currentProjectId=0, currentProjectUpdatedAt='', autoSaveTimer=null, projectListCache=[];
-  const $id=id=>document.getElementById(id);
-  async function api(action, options={}) {
-    const headers={'Content-Type':'application/json'}; if(csrf)headers['X-CSRF-Token']=csrf;
-    const response=await fetch(`${API}?action=${encodeURIComponent(action)}${options.query||''}`,{method:options.method||'GET',credentials:'same-origin',headers,body:options.body?JSON.stringify(options.body):undefined});
-    let data={};try{data=await response.json()}catch{}
-    if(!response.ok){const err=new Error(data.error||`Permintaan gagal (${response.status})`);err.status=response.status;if(data.conflict)err.conflict=data;throw err;}
-    return data;
-  }
-  function showLogin(message=''){$id('authGate').style.display='grid';$id('loginError').style.display=message?'block':'none';$id('loginError').textContent=message;$id('loginPassword').value='';setTimeout(()=>$id('loginUsername').focus(),30)}
-  function hideLogin(){$id('authGate').style.display='none'}
-  function canEdit(){return currentUser&&['admin','editor'].includes(currentUser.role)}
-  // Expose the permission helper for canvas handlers defined in the earlier script block.
-  window.canEdit=canEdit;
-  function roleName(role){return ({admin:'Admin',editor:'Editor',viewer:'Viewer'})[role]||role}
-  function applyUser(){document.body.classList.toggle('viewer',currentUser?.role==='viewer');$id('accountBadge').textContent=currentUser?currentUser.display_name:'';$id('accountRoleHint').textContent=currentUser?roleName(currentUser.role):'Akun NetCanvas';$id('accountAvatar').textContent=currentUser?(String(currentUser.display_name||currentUser.username||'U').trim().charAt(0).toUpperCase()||'U'):'♙';$id('accountMenuTrigger').title=currentUser?`${currentUser.display_name} · ${roleName(currentUser.role)}`:'Akun dan pengaturan';$id('accountMenu').style.display=currentUser?'':'none';$id('logoutBtn').style.display=currentUser?'':'none';$id('usersBtn').style.display=currentUser?.role==='admin'?'':'none';$id('accountAdminSeparator').style.display=currentUser?.role==='admin'?'':'none';$id('accountAvatarLarge').textContent=currentUser?(String(currentUser.display_name||currentUser.username||'U').trim().charAt(0).toUpperCase()||'U'):'♙';$id('newBtn').style.display=canEdit()?'':'none';$id('importBtn').style.display=canEdit()?'':'none';$id('saveBtn').style.display=canEdit()?'':'none';$id('connectModeBtn').style.display=canEdit()?'':'none';$id('addZoneBtn').style.display=canEdit()?'':'none';$id('projectName').readOnly=!canEdit();if(!canEdit())$id('saveStatus').textContent='Mode hanya melihat';}
-  function loadContent(content,name){state.nodes=Array.isArray(content.nodes)?content.nodes:[];state.links=Array.isArray(content.links)?content.links:[];state.zones=Array.isArray(content.zones)?content.zones:[];state.strokes=Array.isArray(content.strokes)?content.strokes:[];state.selectedLink=null;state.selectedLinks=[];state.selectedStroke=null;state.selectedStrokes=[];state.selected=null;state.selectedNodes=[];state.selectedZones=[];state.selectedZone=null;state.connectMode=false;state.connectFrom=null;seq=Math.max(1,...state.nodes.map(n=>parseInt(String(n.id).replace(/\D/g,''))||0))+1;$id('projectName').value=name||content.projectName||'Untitled network';state.dirty=false;undoHistory=[];redoHistory=[];lastHistorySnapshot=contentSnapshot();draw();fit();$('#saveStatus').textContent='Tersimpan di server';}
-  async function refreshProjects(){const data=await api('projects');projectListCache=data.projects||[];renderProjects()}
-  function renderProjects(){const box=$id('projectList');box.innerHTML='';if(!projectListCache.length){box.innerHTML='<div class="prop-empty">Belum ada proyek. Buat proyek baru untuk mulai.</div>';return;}for(const p of projectListCache){const row=document.createElement('div');row.className='manager-row';const info=document.createElement('div');info.className='manager-info';const strong=document.createElement('strong');strong.textContent=p.name;const small=document.createElement('small');small.textContent=`Diperbarui ${new Date(p.updated_at).toLocaleString('id-ID')} · ${p.updated_by||'—'}`;info.append(strong,small);row.append(info);const open=document.createElement('button');open.className='primary';open.textContent=Number(p.id)===currentProjectId?'Terbuka':'Buka';open.onclick=()=>openProject(Number(p.id));row.append(open);if(currentUser.role==='admin'){const del=document.createElement('button');del.className='danger';del.textContent='Hapus';del.onclick=async()=>{if(!(await uiConfirm(`Hapus proyek “${p.name}”? Tindakan ini tidak dapat dibatalkan.`,{title:'Hapus proyek',confirmText:'Hapus',tone:'danger'})))return;try{await api('project-delete',{method:'POST',body:{id:Number(p.id)}});await refreshProjects();if(currentProjectId===Number(p.id)){currentProjectId=0;currentProjectUpdatedAt='';if(projectListCache.length)await openProject(Number(projectListCache[0].id));else await createProject('Topologi baru',{format:'NetCanvas',version:1,projectName:'Topologi baru',nodes:[],links:[],zones:[]})}toast('Proyek dihapus')}catch(e){toast(e.message)}};row.append(del)}box.append(row)}}
-  async function openProject(id){if(state.dirty&&canEdit()&&!(await uiConfirm('Ada perubahan belum disimpan. Tetap buka proyek lain?',{title:'Buka proyek lain'})))return;clearTimeout(autoSaveTimer);try{const d=await api('project',{query:`&id=${id}`});currentProjectId=Number(d.project.id);currentProjectUpdatedAt=d.project.updated_at||'';loadContent(d.project.content,d.project.name);$id('projectsModal').classList.remove('open');applyUser();toast('Proyek dibuka dari server')}catch(e){toast(e.message)}}
-  async function createProject(name,content){if(!canEdit())return;clearTimeout(autoSaveTimer);try{const payload=content||{format:'NetCanvas',version:1,projectName:name,nodes:[],links:[],zones:[]};payload.projectName=name;const d=await api('project-save',{method:'POST',body:{id:0,name,content:payload,description:''}});currentProjectId=Number(d.id);currentProjectUpdatedAt=d.updated_at||'';loadContent(payload,name);await refreshProjects();$id('projectsModal').classList.remove('open');toast('Proyek baru dibuat di database')}catch(e){toast(e.message)}}
-  async function saveServer(showToast=true, force=false){if(!canEdit())return;if(!currentProjectId){await createProject($id('projectName').value.trim()||'Topologi baru',serialize());return;}const name=$id('projectName').value.trim()||'Untitled network';try{const d=await api('project-save',{method:'POST',body:{id:currentProjectId,name,content:serialize(),description:'',expected_updated_at:currentProjectUpdatedAt,force}});currentProjectId=Number(d.id);currentProjectUpdatedAt=d.updated_at||'';state.dirty=false;$id('saveStatus').textContent='Tersimpan di server';if(showToast)toast('Proyek tersimpan ke database server');await refreshProjects()}catch(e){$id('saveStatus').textContent='Gagal menyimpan';if(e.conflict){const overwrite=await uiConfirm(`${e.message}\n\nIngin menimpa versi di server dengan perubahan lokal Anda?`,{title:'Konflik penyimpanan',confirmText:'Timpa server',tone:'danger'});if(overwrite){await saveServer(showToast,true);}else{toast('Muat ulang proyek dari menu Proyek untuk melihat versi terbaru');}return;}toast(e.message)}}
-  window.saveServer=saveServer;
-  window.scheduleAutoSave=function(){if(canEdit()&&currentProjectId){clearTimeout(autoSaveTimer);autoSaveTimer=setTimeout(()=>saveServer(false),1800)}};
-  document.addEventListener('keydown',e=>{if(!canEdit()&&((e.key==='Delete'||e.key==='Backspace')||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'))){e.preventDefault();e.stopImmediatePropagation()}},true);
-  $id('newBtn').onclick=async()=>{if(!canEdit())return;if(state.dirty&&!(await uiConfirm('Perubahan belum tersimpan. Buat proyek baru?',{title:'Buat proyek baru'})))return;createProject('Topologi baru',{format:'NetCanvas',version:1,projectName:'Topologi baru',nodes:[],links:[],zones:[]})};
-  $id('projectsBtn').onclick=async()=>{try{await refreshProjects();$id('projectsModal').classList.add('open')}catch(e){toast(e.message)}};
-  $id('createProjectBtn').onclick=async()=>{const name=await uiPrompt('Masukkan nama untuk proyek baru.','Topologi jaringan baru',{title:'Buat proyek',placeholder:'Nama proyek'});if(name&&name.trim())createProject(name.trim())};
-  $id('usersBtn').onclick=async()=>{try{await refreshUsers();$id('usersModal').classList.add('open')}catch(e){toast(e.message)}};
-  async function refreshUsers(){const data=await api('users');const box=$id('userList');box.innerHTML='';for(const u of data.users){const row=document.createElement('div');row.className='manager-row';const info=document.createElement('div');info.className='manager-info';const strong=document.createElement('strong');strong.textContent=u.display_name;const small=document.createElement('small');small.textContent=`@${u.username} · ${u.is_active?'Aktif':'Nonaktif'}`;info.append(strong,small);const chip=document.createElement('span');chip.className='role-chip';chip.textContent=roleName(u.role);row.append(info,chip);const actions=document.createElement('div');actions.className='row-actions';const role=document.createElement('select');role.setAttribute('aria-label','Role');for(const [v,l] of [['admin','Admin'],['editor','Editor'],['viewer','Viewer']]){const op=document.createElement('option');op.value=v;op.textContent=l;op.selected=v===u.role;role.append(op)}role.onchange=async()=>{try{await api('user-update',{method:'POST',body:{id:Number(u.id),role:role.value,is_active:Number(u.is_active)}});toast('Role pengguna diperbarui');await refreshUsers()}catch(e){toast(e.message);await refreshUsers()}};role.style.cssText='max-width:100px;padding:6px;border-radius:8px;background:var(--surface-input,#111d31);color:var(--text);border:1px solid var(--line)';actions.append(role);const active=document.createElement('button');active.textContent=u.is_active?'Nonaktifkan':'Aktifkan';active.onclick=async()=>{try{await api('user-update',{method:'POST',body:{id:Number(u.id),role:u.role,is_active:u.is_active?0:1}});await refreshUsers();toast('Status pengguna diperbarui')}catch(e){toast(e.message)}};actions.append(active);const reset=document.createElement('button');reset.textContent='Reset sandi';reset.onclick=async()=>{const pw=await uiPrompt(`Password baru untuk ${u.username} (minimal 12 karakter):`,'',{title:'Reset kata sandi',inputType:'password',placeholder:'Minimal 12 karakter'});if(!pw)return;try{await api('user-password',{method:'POST',body:{id:Number(u.id),password:pw}});toast('Password diperbarui')}catch(e){toast(e.message)}};actions.append(reset);row.append(actions);box.append(row)}}
-  $id('createUserForm').onsubmit=async e=>{e.preventDefault();const error=$id('userFormError');error.style.display='none';try{await api('user-create',{method:'POST',body:{username:$id('newUsername').value.trim(),display_name:$id('newDisplayName').value.trim(),password:$id('newUserPassword').value,role:$id('newUserRole').value}});$id('createUserForm').reset();await refreshUsers();toast('Pengguna berhasil dibuat')}catch(err){error.textContent=err.message;error.style.display='block'}};
-  $id('logoutBtn').onclick=async()=>{if(state.dirty&&canEdit()&&!(await uiConfirm('Ada perubahan belum disimpan. Keluar sekarang?',{title:'Keluar dari NetCanvas'})))return;try{await api('logout',{method:'POST'});}catch{}currentUser=null;csrf='';currentProjectId=0;showLogin()};
-  document.addEventListener('click',e=>{document.querySelectorAll('.top-menu[open],.account-menu[open]').forEach(menu=>{if(!menu.contains(e.target))menu.open=false})});document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('.top-menu[open],.account-menu[open]').forEach(menu=>menu.open=false);document.querySelectorAll('.modal-backdrop.open').forEach(m=>m.classList.remove('open'));}});
-  $id('loginForm').onsubmit=async e=>{e.preventDefault();const btn=$id('loginSubmit');btn.disabled=true;btn.textContent='Memeriksa…';try{const d=await api('login',{method:'POST',body:{username:$id('loginUsername').value.trim(),password:$id('loginPassword').value}});currentUser=d.user;csrf=d.csrf;hideLogin();applyUser();await bootProjects()}catch(err){$id('loginError').textContent=err.message;$id('loginError').style.display='block'}finally{btn.disabled=false;btn.textContent='Masuk ke NetCanvas'}};
-  $$('[data-close]').forEach(b=>b.addEventListener('click',()=> $id(b.dataset.close).classList.remove('open')));
-  async function bootProjects(){await refreshProjects();if(projectListCache.length){await openProject(Number(projectListCache[0].id))}else{const initial=serialize();await createProject($id('projectName').value||'Topologi kantor',initial)}applyUser()}
-  async function init(){try{const d=await api('me');if(d.user){currentUser=d.user;csrf=d.csrf||'';hideLogin();applyUser();await bootProjects()}else showLogin()}catch(e){showLogin(e.message+' Pastikan database telah disiapkan oleh administrator.')}}
-  // Never initialize with a stale browser-local project after login; the database is source of truth.
-  init();
-})();
-</script>
+  <main class="canvas-wrap" id="canvasWrap">
+    <button type="button" class="canvas-panel-toggle left" id="canvasToggleDevices" title="Tampilkan/sembunyikan panel perangkat" aria-label="Panel perangkat">
+      <span class="toggle-icon" aria-hidden="true">▤</span>
+    </button>
+    <button type="button" class="canvas-panel-toggle right" id="canvasToggleProperties" title="Tampilkan/sembunyikan panel properti" aria-label="Panel properti">
+      <span class="toggle-icon" aria-hidden="true">⚙</span>
+    </button>
 
+    <div class="canvas-toolbar">
+      <div class="pill"><span class="dot"></span><strong id="nodeCount">0 perangkat</strong><span>·</span><span id="linkCount">0 koneksi</span></div>
+      <button type="button" class="linter-badge-btn clean" id="linterBadgeBtn" title="Periksa validasi topologi (IP, Port, SPOF)">✓ Topologi Valid</button>
+      <div class="toolbar-spacer"></div>
+      <button type="button" class="icon-btn" id="searchCanvasBtn" title="Cari perangkat / IP (Ctrl+F)">🔍</button>
+      <button type="button" class="icon-btn" id="zoomOut" title="Perkecil">−</button>
+      <div class="pill" id="zoomLabel">100%</div>
+      <button type="button" class="icon-btn" id="zoomIn" title="Perbesar">+</button>
+      <button type="button" class="icon-btn" id="zoomFit" title="Sesuaikan kanvas">⌗</button>
+      <button type="button" class="icon-btn snap-toggle active" id="snapToggleBtn" title="Snap ke grid aktif/nonaktif">▦</button>
+      <button type="button" class="icon-btn snap-toggle active" id="guidesToggleBtn" title="Panduan alignment aktif/nonaktif">⌖</button>
+      <button type="button" class="icon-btn snap-toggle active" id="minimapToggleBtn" title="Tampilkan/sembunyikan minimap">🗺</button>
+    </div>
 
-<style id="netcanvas-professional-dialogs">
-/* Final resize override: older appended styles hid handles and changed every cursor to crosshair. */
-body:not(.viewer) .node.selected{z-index:20!important}
-body:not(.viewer) .node-resize-handle{display:block!important;visibility:visible!important;opacity:1!important;position:absolute!important;width:22px!important;height:22px!important;min-width:22px!important;min-height:22px!important;box-sizing:border-box!important;pointer-events:auto!important;touch-action:none!important;border:2px solid #06b6d4!important;border-radius:5px!important;background:linear-gradient(145deg,#f0fdff,#a5f3fc)!important;box-shadow:0 2px 8px #020617dd,0 0 0 2px #08334466!important;padding:0!important;transform:none!important}
-body:not(.viewer) .node-resize-handle:hover{background:#67e8f9!important;border-color:#ecfeff!important;box-shadow:0 0 0 3px #22d3ee55,0 2px 8px #020617dd!important}
-body:not(.viewer) .node-resize-handle.nw,body:not(.viewer) .node-resize-handle.se{cursor:nwse-resize!important}
-body:not(.viewer) .node-resize-handle.ne,body:not(.viewer) .node-resize-handle.sw{cursor:nesw-resize!important}
-body:not(.viewer) .node-resize-handle.n,body:not(.viewer) .node-resize-handle.s{cursor:ns-resize!important}
-body:not(.viewer) .node-resize-handle.e,body:not(.viewer) .node-resize-handle.w{cursor:ew-resize!important}
-body.viewer .node-resize-handle{display:none!important;pointer-events:none!important}
-/* Editable connector waypoints */
-.wire-controls{position:absolute;z-index:10;overflow:visible;pointer-events:none}.wire-endpoint-handle{fill:#ffd166;stroke:#ff9f1c;stroke-width:2.5;vector-effect:non-scaling-stroke;cursor:crosshair;pointer-events:all;filter:drop-shadow(0 1px 4px #020617ee);touch-action:none}.wire-endpoint-handle:hover,.wire-endpoint-handle:focus{fill:#fff1b8;stroke:#f97316;stroke-width:4;outline:none}.wire-endpoint-handle.dragging{fill:#fff;stroke:#f97316;stroke-width:4}.wire-endpoint-core{fill:#7c2d12;stroke:none;pointer-events:none}.wire-waypoint{fill:#e0fbff;stroke:#0891b2;stroke-width:2.5;vector-effect:non-scaling-stroke;cursor:grab;pointer-events:all;filter:drop-shadow(0 1px 3px #020617dd);touch-action:none}
-.wire-waypoint:hover{fill:#fff;stroke:#22d3ee;stroke-width:3.5;cursor:grabbing}
-.wire-waypoint:focus{outline:none;fill:#fff;stroke:#38bdf8;stroke-width:4}
-body.viewer .wire-waypoint{display:none!important;pointer-events:none!important}
-.app-dialog-backdrop[hidden]{display:none!important}
-.app-dialog-backdrop{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:20px;background:rgba(3,8,20,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-.app-dialog{width:min(460px,100%);overflow:hidden;border:1px solid #334663;border-radius:20px;background:linear-gradient(150deg,#17243b,#0d1527);box-shadow:0 32px 100px #0009;color:#e8eefb;animation:appDialogIn .16s ease-out}
-@keyframes appDialogIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
-.app-dialog-head{display:flex;align-items:flex-start;gap:13px;padding:21px 22px 13px}
-.app-dialog-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border:1px solid #365c85;border-radius:13px;background:#183558;color:#9bdfff;font-size:20px}
-.app-dialog-heading{min-width:0;flex:1;padding-top:1px}.app-dialog-eyebrow{font-size:10px;letter-spacing:1.4px;text-transform:uppercase;font-weight:800;color:#7ea8e4;margin-bottom:5px}.app-dialog-title{font-size:17px;line-height:1.3;font-weight:750;letter-spacing:-.25px;color:#f5f8ff}
-.app-dialog-message{padding:0 22px 19px 77px;color:#b9c6db;font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
-.app-dialog-input-wrap{padding:0 22px 18px 77px}.app-dialog-input{width:100%;min-height:42px;border:1px solid #3b4d69;border-radius:10px;background:#091222;color:#f2f6ff;padding:10px 12px;outline:none}.app-dialog-input:focus{border-color:#6ea8fe;box-shadow:0 0 0 3px #6ea8fe24}
-.app-dialog-foot{display:flex;justify-content:flex-end;gap:9px;padding:14px 22px 19px;border-top:1px solid #26364f;background:#0a1221aa}.app-dialog-foot button{min-width:94px;padding:10px 15px;border-radius:10px;font-weight:650}.app-dialog-primary{background:linear-gradient(135deg,#3978ef,#5b65df)!important;border-color:transparent!important;color:#fff!important}.app-dialog-primary.danger{background:linear-gradient(135deg,#dc405b,#a92743)!important}.app-dialog-cancel{background:#16233a!important;border-color:#34445f!important;color:#cad6e8!important}
-body[data-theme="light"] .app-dialog{background:linear-gradient(150deg,#fff,#f2f6fc);border-color:#d7e0ee;color:#1a2840}
-body[data-theme="light"] .app-dialog-title{color:#1b2940}body[data-theme="light"] .app-dialog-message{color:#586982}body[data-theme="light"] .app-dialog-input{background:#fff;color:#1a2840;border-color:#d7e0ee}body[data-theme="light"] .app-dialog-foot{background:#f5f8fc;border-color:#dfe6f0}body[data-theme="light"] .app-dialog-cancel{background:#edf2f8!important;color:#33445e!important;border-color:#d5deea!important}
-@media(max-width:480px){.app-dialog-head{padding:18px 17px 12px}.app-dialog-message{padding:0 17px 16px}.app-dialog-input-wrap{padding:0 17px 16px}.app-dialog-foot{padding:12px 17px 16px}.app-dialog-title{font-size:16px}}
-</style>
-<div class="app-dialog-backdrop" id="appDialogBackdrop" hidden>
- <section class="app-dialog" role="dialog" aria-modal="true" aria-labelledby="appDialogTitle" aria-describedby="appDialogMessage">
-  <form id="appDialogForm">
-   <div class="app-dialog-head"><div class="app-dialog-icon" id="appDialogIcon" aria-hidden="true">?</div><div class="app-dialog-heading"><div class="app-dialog-eyebrow" id="appDialogEyebrow">KONFIRMASI</div><div class="app-dialog-title" id="appDialogTitle">Konfirmasi tindakan</div></div></div>
-   <div class="app-dialog-message" id="appDialogMessage"></div>
-   <div class="app-dialog-input-wrap" id="appDialogInputWrap" hidden><input class="app-dialog-input" id="appDialogInput" autocomplete="off"></div>
-   <div class="app-dialog-foot"><button type="button" class="app-dialog-cancel" id="appDialogCancel">Batal</button><button type="submit" class="app-dialog-primary" id="appDialogSubmit">Lanjutkan</button></div>
-  </form>
- </section>
+    <div class="canvas-search-box" id="canvasSearchBox" role="search">
+      <div class="canvas-search-row">
+        <input id="canvasSearchInput" placeholder="Cari nama, IP, VLAN, model…">
+        <button type="button" class="sm" id="closeCanvasSearchBtn">✕</button>
+      </div>
+      <div class="canvas-search-results" id="canvasSearchResults"></div>
+    </div>
+
+    <div class="floating-tools" aria-label="Alat kanvas">
+      <button type="button" id="toolSelect" class="active" title="Pilih / blok (V)">↖</button>
+      <button type="button" id="toolConnect" title="Tambah koneksi (C)">⤳</button>
+      <button type="button" id="toolFreehand" title="Oret bebas (D)">✎</button>
+      <button type="button" id="toolEraser" title="Eraser coretan (E)" aria-label="Eraser">⌫</button>
+    </div>
+
+    <div class="canvas-viewport" id="viewport">
+      <div class="canvas" id="canvas">
+        <svg class="wires" id="wires"></svg>
+        <div id="zones"></div>
+        <div id="nodes"></div>
+        <svg class="wire-controls" id="wireControls" aria-label="Kontrol koneksi"></svg>
+      </div>
+    </div>
+
+    <div class="minimap-wrap" id="minimapWrap" title="Klik atau seret untuk navigasi kanvas">
+      <canvas id="minimapCanvas" width="176" height="116"></canvas>
+    </div>
+  </main>
+
+  <aside class="rightbar">
+    <div class="section-title">Properti Objek</div>
+    <div id="properties"><div class="prop-empty">Pilih perangkat, koneksi, atau area pada kanvas untuk mengedit properti.</div></div>
+    <div class="divider"></div>
+    <div class="section-title">Daftar Koneksi</div>
+    <div id="connections"><div class="prop-empty">Belum ada koneksi.</div></div>
+    <button type="button" id="addConnectionBtn" style="width:100%;margin-top:6px">＋ Tambah koneksi</button>
+  </aside>
 </div>
-<script id="netcanvas-dialog-controller">
-(function(){
- const backdrop=document.getElementById('appDialogBackdrop');
- const form=document.getElementById('appDialogForm');
- const titleEl=document.getElementById('appDialogTitle');
- const eyebrowEl=document.getElementById('appDialogEyebrow');
- const iconEl=document.getElementById('appDialogIcon');
- const messageEl=document.getElementById('appDialogMessage');
- const inputWrap=document.getElementById('appDialogInputWrap');
- const inputEl=document.getElementById('appDialogInput');
- const cancelBtn=document.getElementById('appDialogCancel');
- const submitBtn=document.getElementById('appDialogSubmit');
- let active=null,previousFocus=null;const queue=[];
- function settle(result){if(!active)return;const current=active;active=null;backdrop.hidden=true;document.body.style.overflow='';document.removeEventListener('keydown',onKeyDown,true);if(previousFocus&&previousFocus.isConnected){try{previousFocus.focus({preventScroll:true})}catch{previousFocus.focus()}}previousFocus=null;current.resolve(result);const next=queue.shift();if(next)open(next.config,next.resolve)}
- function onKeyDown(ev){if(!active)return;if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();settle(active.config.kind==='prompt'?null:false)}}
- function open(config,resolve){if(active){queue.push({config,resolve});return}active={config,resolve};previousFocus=document.activeElement;const promptMode=config.kind==='prompt';const confirmMode=config.kind==='confirm';backdrop.hidden=false;document.body.style.overflow='hidden';eyebrowEl.textContent=config.eyebrow||(promptMode?'INPUT DATA':'KONFIRMASI');titleEl.textContent=config.title||(promptMode?'Masukkan informasi':'Konfirmasi tindakan');iconEl.textContent=config.icon||(promptMode?'✎':(config.tone==='danger'?'!':'?'));messageEl.textContent=String(config.message??'');inputWrap.hidden=!promptMode;inputEl.type=config.inputType||'text';inputEl.placeholder=config.placeholder||'';inputEl.value=promptMode?String(config.value??''):'';inputEl.maxLength=Number(config.maxLength)||500;cancelBtn.textContent=config.cancelText||(promptMode?'Batal':'Batal');submitBtn.textContent=config.confirmText||(promptMode?'Simpan':'Lanjutkan');submitBtn.classList.toggle('danger',config.tone==='danger');submitBtn.classList.toggle('app-dialog-primary',true);cancelBtn.style.display=config.cancelable===false?'none':'';document.addEventListener('keydown',onKeyDown,true);requestAnimationFrame(()=>{if(!backdrop.hidden){if(promptMode){inputEl.focus();inputEl.select()}else cancelBtn.focus()}})}
- function request(config){return new Promise(resolve=>open(config,resolve))}
- cancelBtn.addEventListener('click',()=>settle(active?.config.kind==='prompt'?null:false));
- backdrop.addEventListener('pointerdown',ev=>{if(ev.target===backdrop&&active?.config.cancelable!==false)settle(active?.config.kind==='prompt'?null:false)});
- form.addEventListener('submit',ev=>{ev.preventDefault();if(!active)return;const c=active.config;if(c.kind==='prompt'){const value=inputEl.value;if(c.required&&(!value.trim()||value.length<(Number(c.minLength)||0))){inputEl.setCustomValidity(c.validationMessage||'Periksa kembali isian ini.');inputEl.reportValidity();inputEl.setCustomValidity('');return}settle(value)}else settle(true)});
- window.uiConfirm=function(message,options={}){return request({...options,kind:'confirm',message})};
- window.uiPrompt=function(message,value='',options={}){return request({...options,kind:'prompt',message,value})};
- window.uiAlert=function(message,options={}){return request({...options,kind:'confirm',message,title:options.title||'Informasi',eyebrow:options.eyebrow||'PEMBERITAHUAN',icon:options.icon||'i',confirmText:options.confirmText||'Mengerti',cancelable:false}).then(()=>true)};
-})();
-</script>
+</div>
 
-<script id="netcanvas-v12110-panel-toggle-position">
-(()=>{
- const placeDeviceToggle=()=>{
-   const wrap=document.getElementById('canvasWrap');
-   const tools=wrap?.querySelector('.floating-tools');
-   const toggle=document.getElementById('canvasToggleDevices');
-   if(!wrap||!tools||!toggle)return;
-   const wr=wrap.getBoundingClientRect(), tr=tools.getBoundingClientRect();
-   // Use the actual rendered bottom edge of the shortcut rail, not a guessed viewport percentage.
-   const top=Math.max(0,Math.round(tr.bottom-wr.top+8));
-   toggle.style.setProperty('--device-toggle-top',top+'px');
-   toggle.style.left=Math.round(tr.left-wr.left)+'px';
- };
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',placeDeviceToggle,{once:true});else placeDeviceToggle();
- window.addEventListener('resize',placeDeviceToggle,{passive:true});
- if(window.ResizeObserver){const ro=new ResizeObserver(placeDeviceToggle);const tools=document.querySelector('.floating-tools');if(tools)ro.observe(tools);const wrap=document.getElementById('canvasWrap');if(wrap)ro.observe(wrap);}
- setTimeout(placeDeviceToggle,100);setTimeout(placeDeviceToggle,350);
-})();
-</script>
-</body></html>
+<!-- Import Modal -->
+<div class="modal-backdrop" id="importModal" role="dialog" aria-modal="true" aria-labelledby="importModalTitle">
+  <div class="modal">
+    <div class="modal-head"><h2 id="importModalTitle">Import Topologi Mermaid / JSON</h2><button type="button" class="ghost close-btn" data-close="importModal" aria-label="Tutup">✕</button></div>
+    <div class="modal-body">
+      <p>Tempel kode Mermaid (<code>graph TD/LR</code>) atau JSON NetCanvas. Diagram Mermaid otomatis ditata dengan Auto-Layout.</p>
+      <textarea id="mermaidInput" spellcheck="false" placeholder="graph TD&#10;  ISP[Internet / ISP] --- Router[MikroTik]&#10;  Router --- Switch[Switch]"></textarea>
+    </div>
+    <div class="modal-foot">
+      <button type="button" id="loadSampleBtn">Muat contoh topologi</button>
+      <div class="right"><button type="button" data-close="importModal">Batal</button><button type="button" class="primary" id="runImportBtn">Import topologi</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Export Modal -->
+<div class="modal-backdrop" id="exportModal" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
+  <div class="modal">
+    <div class="modal-head"><h2 id="exportModalTitle">Ekspor Proyek &amp; Dokumen Lapangan</h2><button type="button" class="ghost close-btn" data-close="exportModal" aria-label="Tutup">✕</button></div>
+    <div class="modal-body">
+      <p>Pilih format ekspor gambar, dokumen cetak PDF, jadwal kabel/BOM CSV untuk tim lapangan, atau format diagram standar.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+        <button type="button" class="primary" id="downloadSvgBtn">⇩ SVG Bersih + Legend</button>
+        <button type="button" class="primary" id="downloadPngBtn">⇩ PNG Resolusi 2×</button>
+        <button type="button" class="primary" id="printReportBtn">🖨 Cetak / PDF Laporan</button>
+        <button type="button" id="downloadBomCsvBtn">⇩ BOM Perangkat (CSV)</button>
+        <button type="button" id="downloadCableCsvBtn">⇩ Jadwal Kabel (CSV)</button>
+        <button type="button" id="downloadDrawioBtn">⇩ Draw.io (.drawio)</button>
+        <button type="button" id="downloadMermaidBtn">⇩ Mermaid (.mmd)</button>
+        <button type="button" id="downloadJsonBtn">⇩ Proyek JSON</button>
+      </div>
+      <textarea id="exportText" spellcheck="false" style="height:170px" readonly></textarea>
+    </div>
+    <div class="modal-foot">
+      <button type="button" data-close="exportModal">Tutup</button>
+      <div class="right"><button type="button" id="copyExportBtn">Salin JSON</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Projects Modal -->
+<div class="modal-backdrop" id="projectsModal" role="dialog" aria-modal="true" aria-labelledby="projectsModalTitle">
+  <div class="modal">
+    <div class="modal-head"><h2 id="projectsModalTitle">Proyek Jaringan</h2><button type="button" class="ghost close-btn" data-close="projectsModal" aria-label="Tutup">✕</button></div>
+    <div class="modal-body">
+      <div class="manager-toolbar">
+        <input id="projectSearchInput" placeholder="Cari nama, tag, deskripsi, atau folder…">
+        <select id="projectFolderFilter"><option value="">Semua Folder</option></select>
+      </div>
+      <div id="projectList" class="manager-list"></div>
+    </div>
+    <div class="modal-foot">
+      <span class="kbd">Shared database</span>
+      <div class="right">
+        <button type="button" data-close="projectsModal">Tutup</button>
+        <button type="button" class="primary" id="createProjectBtn">+ Proyek baru</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Project Metadata Modal -->
+<div class="modal-backdrop" id="projectMetaModal" role="dialog" aria-modal="true" aria-labelledby="projectMetaTitle">
+  <div class="modal">
+    <div class="modal-head"><h2 id="projectMetaTitle">Informasi &amp; Pengelompokan Proyek</h2><button type="button" class="ghost close-btn" data-close="projectMetaModal" aria-label="Tutup">✕</button></div>
+    <form id="projectMetaForm">
+      <div class="modal-body">
+        <div class="field"><label>Nama Proyek</label><input id="metaProjectName" required maxlength="180"></div>
+        <div class="field-row">
+          <div class="field"><label>Folder / Site</label><input id="metaProjectFolder" maxlength="120" placeholder="Contoh: HQ Jakarta"></div>
+          <div class="field"><label>Tag (pisahkan koma)</label><input id="metaProjectTags" maxlength="255" placeholder="core, vlan, production"></div>
+        </div>
+        <div class="field"><label>Deskripsi Proyek</label><textarea id="metaProjectDesc" maxlength="2000" placeholder="Ringkasan arsitektur, kontak PIC, atau jadwal maintenance…"></textarea></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" data-close="projectMetaModal">Batal</button>
+        <div class="right"><button type="submit" class="primary">Simpan Info</button></div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Templates Modal -->
+<div class="modal-backdrop" id="templatesModal" role="dialog" aria-modal="true" aria-labelledby="templatesModalTitle">
+  <div class="modal">
+    <div class="modal-head"><h2 id="templatesModalTitle">Buat Proyek dari Template Standar</h2><button type="button" class="ghost close-btn" data-close="templatesModal" aria-label="Tutup">✕</button></div>
+    <div class="modal-body">
+      <p>Pilih arsitektur referensi untuk memulai desain topologi dengan cepat.</p>
+      <div class="template-grid" id="templateGrid"></div>
+    </div>
+    <div class="modal-foot"><button type="button" data-close="templatesModal">Tutup</button></div>
+  </div>
+</div>
+
+<!-- Version History Modal -->
+<div class="modal-backdrop" id="versionsModal" role="dialog" aria-modal="true" aria-labelledby="versionsModalTitle">
+  <div class="modal">
+    <div class="modal-head"><h2 id="versionsModalTitle">Riwayat Versi &amp; Snapshot</h2><button type="button" class="ghost close-btn" data-close="versionsModal" aria-label="Tutup">✕</button></div>
+    <div class="modal-body">
+      <p>Snapshot otomatis dibuat setiap 5 menit saat ada perubahan, atau buat snapshot manual sebelum perubahan besar.</p>
+      <div id="versionList" class="manager-list"></div>
+    </div>
+    <div class="modal-foot"><button type="button" data-close="versionsModal">Tutup</button></div>
+  </div>
+</div>
+
+<!-- Linter Modal -->
+<div class="modal-backdrop" id="linterModal" role="dialog" aria-modal="true" aria-labelledby="linterModalTitle">
+  <div class="modal">
+    <div class="modal-head"><h2 id="linterModalTitle">Pemeriksaan Validasi Topologi</h2><button type="button" class="ghost close-btn" data-close="linterModal" aria-label="Tutup">✕</button></div>
+    <div class="modal-body">
+      <p>Klik item di bawah untuk langsung menyorot perangkat atau koneksi terkait di kanvas.</p>
+      <div id="linterList" class="manager-list"></div>
+    </div>
+    <div class="modal-foot"><button type="button" data-close="linterModal">Tutup</button></div>
+  </div>
+</div>
+
+<!-- Users Modal -->
+<div class="modal-backdrop" id="usersModal" role="dialog" aria-modal="true" aria-labelledby="usersModalTitle">
+  <div class="modal">
+    <div class="modal-head"><h2 id="usersModalTitle">Manajemen Pengguna</h2><button type="button" class="ghost close-btn" data-close="usersModal" aria-label="Tutup">✕</button></div>
+    <div class="modal-body">
+      <p>Atur peran akses pengguna. Password wajib minimal 12 karakter.</p>
+      <div id="userList" class="manager-list"></div>
+      <form class="manager-form" id="createUserForm">
+        <h3 style="font-size:13px;margin:0 0 10px">Tambah pengguna</h3>
+        <div class="form-grid">
+          <div class="field"><label>Username</label><input id="newUsername" required minlength="3" autocomplete="off" pattern="[A-Za-z0-9_.-]{3,80}"></div>
+          <div class="field"><label>Nama tampilan</label><input id="newDisplayName" required></div>
+          <div class="field"><label>Password (min. 12 karakter)</label><input id="newUserPassword" type="password" required minlength="12" autocomplete="new-password"></div>
+          <div class="field"><label>Role</label><select id="newUserRole"><option value="viewer">Viewer — hanya melihat</option><option value="editor">Editor — edit proyek</option><option value="admin">Admin — kelola semua</option></select></div>
+        </div>
+        <button class="primary" type="submit">Buat pengguna</button>
+        <div class="auth-error" id="userFormError"></div>
+      </form>
+    </div>
+    <div class="modal-foot"><span class="kbd">Admin only</span><div class="right"><button type="button" data-close="usersModal">Tutup</button></div></div>
+  </div>
+</div>
+
+<!-- Admin Audit Logs Modal -->
+<div class="modal-backdrop" id="auditsModal" role="dialog" aria-modal="true" aria-labelledby="auditsModalTitle">
+  <div class="modal modal-lg">
+    <div class="modal-head"><h2 id="auditsModalTitle">Log Audit Keamanan &amp; Aktivitas</h2><button type="button" class="ghost close-btn" data-close="auditsModal" aria-label="Tutup">✕</button></div>
+    <div class="modal-body">
+      <div class="manager-toolbar">
+        <select id="auditActionFilter">
+          <option value="">Semua Aksi</option>
+          <option value="login">login</option>
+          <option value="login_failed">login_failed</option>
+          <option value="logout">logout</option>
+          <option value="create">create</option>
+          <option value="update">update</option>
+          <option value="snapshot">snapshot</option>
+          <option value="restore">restore</option>
+          <option value="delete">delete</option>
+          <option value="change_password">change_password</option>
+          <option value="reset_password">reset_password</option>
+        </select>
+        <select id="auditEntityFilter">
+          <option value="">Semua Entitas</option>
+          <option value="project">project</option>
+          <option value="user">user</option>
+          <option value="audit_logs">audit_logs</option>
+        </select>
+        <button type="button" class="danger sm" id="auditPruneBtn">Bersihkan Log &gt; 180 Hari</button>
+      </div>
+      <div style="overflow:auto;max-height:380px">
+        <table class="audit-table">
+          <thead><tr><th>Waktu (UTC)</th><th>Pengguna</th><th>Aksi</th><th>Entitas</th><th>IP &amp; Detail</th></tr></thead>
+          <tbody id="auditTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <span id="auditPageMeta" class="kbd">Halaman 1</span>
+      <div class="right">
+        <button type="button" class="sm" id="auditPrevBtn">← Sebelumnya</button>
+        <button type="button" class="sm" id="auditNextBtn">Berikutnya →</button>
+        <button type="button" data-close="auditsModal">Tutup</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Self-Service Change Password Modal -->
+<div class="modal-backdrop" id="changePassModal" role="dialog" aria-modal="true" aria-labelledby="changePassTitle">
+  <div class="modal">
+    <div class="modal-head"><h2 id="changePassTitle">Ganti Password Saya</h2><button type="button" class="ghost close-btn" data-close="changePassModal" aria-label="Tutup">✕</button></div>
+    <form id="changePassForm">
+      <div class="modal-body">
+        <div class="field"><label>Password Saat Ini</label><input id="curPassInput" type="password" required autocomplete="current-password"></div>
+        <div class="field"><label>Password Baru (minimal 12 karakter)</label><input id="newPassInput" type="password" required minlength="12" autocomplete="new-password"></div>
+        <div class="field"><label>Konfirmasi Password Baru</label><input id="confPassInput" type="password" required minlength="12" autocomplete="new-password"></div>
+        <div class="auth-error" id="changePassError"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" data-close="changePassModal">Batal</button>
+        <div class="right"><button type="submit" class="primary">Simpan Password Baru</button></div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Context Menu -->
+<div class="context-menu" id="canvasContextMenu" role="menu" aria-label="Menu konteks canvas">
+  <button type="button" data-context-action="tidy-wire" class="context-wire-action" role="menuitem">✦ Rapikan garis <span>Rute siku</span></button>
+  <div class="context-sep context-wire-sep"></div>
+  <button type="button" data-context-action="undo" role="menuitem">↶ Undo <span>Ctrl+Z</span></button>
+  <button type="button" data-context-action="redo" role="menuitem">↷ Redo <span>Ctrl+Y</span></button>
+  <div class="context-sep"></div>
+  <button type="button" data-context-action="copy" role="menuitem">⧉ Salin <span>Ctrl+C</span></button>
+  <button type="button" data-context-action="paste" role="menuitem">▣ Tempel <span>Ctrl+V</span></button>
+  <button type="button" data-context-action="duplicate" role="menuitem">⧠ Duplikasi <span>Ctrl+D</span></button>
+  <div class="context-sep"></div>
+  <button type="button" data-context-action="delete" class="context-danger" role="menuitem">⌫ Hapus pilihan <span>Del</span></button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Auth Gate -->
+<div id="authGate" style="display:none">
+  <form class="auth-card" id="loginForm">
+    <div class="auth-brand">
+      <div class="auth-logo">⌘</div>
+      <div><h2>NetCanvas</h2><div style="color:var(--muted);font-size:12px;margin-top:2px">Network Topology Studio v2.0</div></div>
+    </div>
+    <p>Masuk untuk membuka dan mengelola topologi jaringan kantor bersama tim Anda.</p>
+    <label for="loginUsername">Username</label>
+    <input id="loginUsername" name="username" autocomplete="username" required autofocus>
+    <label for="loginPassword">Password</label>
+    <input id="loginPassword" name="password" type="password" autocomplete="current-password" required>
+    <div class="auth-error" id="loginError"></div>
+    <button class="primary" type="submit" id="loginSubmit">Masuk ke NetCanvas</button>
+    <div class="auth-foot">Penyimpanan terpusat · Akses sesuai peran pengguna</div>
+  </form>
+</div>
+
+<!-- Dialog Controller -->
+<div class="app-dialog-backdrop" id="appDialogBackdrop" hidden>
+  <section class="app-dialog" role="dialog" aria-modal="true" aria-labelledby="appDialogTitle" aria-describedby="appDialogMessage">
+    <form id="appDialogForm">
+      <div class="app-dialog-head">
+        <div class="app-dialog-icon" id="appDialogIcon" aria-hidden="true">?</div>
+        <div class="app-dialog-heading">
+          <div class="app-dialog-eyebrow" id="appDialogEyebrow">KONFIRMASI</div>
+          <div class="app-dialog-title" id="appDialogTitle">Konfirmasi tindakan</div>
+        </div>
+      </div>
+      <div class="app-dialog-message" id="appDialogMessage"></div>
+      <div class="app-dialog-input-wrap" id="appDialogInputWrap" hidden><input class="app-dialog-input" id="appDialogInput" autocomplete="off"></div>
+      <div class="app-dialog-foot">
+        <button type="button" class="app-dialog-cancel" id="appDialogCancel">Batal</button>
+        <button type="submit" class="app-dialog-primary" id="appDialogSubmit">Lanjutkan</button>
+      </div>
+    </form>
+  </section>
+</div>
+
+<script type="module" src="assets/js/app.js"></script>
+</body>
+</html>

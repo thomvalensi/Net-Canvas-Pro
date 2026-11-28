@@ -89,3 +89,22 @@ Seluruh 26 temuan telah diterapkan:
 - **Tahap 4 (P3):** A-05 (header CSP di `.htaccess` + meta CSP), A-06 (`icon()` whitelist `hasOwnProperty`), A-07 (batas 2000 node / 4000 link / 500 zona), A-18 (CSS toggle panel disederhanakan), A-21 (drawer properti untuk layar `<=1000px`), A-23 (`info.json` -> `NetCanvas LAN`), A-24 (`README.md` diselaraskan), plus `test_smoke.php`.
 
 *(Catatan: `setup.php` tetap dibiarkan di folder sebagai kode yang sudah diamankan dengan pembatasan localhost; hapus manual bila deploy ke server produksi).*
+
+---
+
+## Upgrade Standar Industri v2.0 (28 November 2026)
+
+Menindaklanjuti evaluasi kesesuaian standar industri, seluruh perbaikan dan peningkatan berikut telah diterapkan secara lokal:
+
+- **Tahap 1 — Database, Migrasi & Backend Hardening:**
+  - Skema diperluas ke 6 tabel (`schema.sql`, `migrations/001_v2_enterprise.sql`, `migrate.php`) dengan `projects.version`, `folder`, `tags`, `project_versions`, dan `project_presence`.
+  - Optimistic locking atomik berbasis integer `version` (`UPDATE ... WHERE id=? AND version=?`) + auto-snapshot riwayat versi + `project-restore` dengan auto-backup.
+  - Endpoint baru: `project-versions`, `project-version`, `project-restore`, `project-presence`, `change-password`, `audits-prune`.
+  - Perbaikan keamanan: validasi `HTTP_HOST` pada `force_https`, rate limit login gabungan `(ip, username)` + `ip`, penghapusan side-effect `DELETE` dari `GET audits`, CSRF pada `setup.php` + pra-penulisan `config.php.tmp` sebelum DDL, dan CSP ketat `script-src 'self'` tanpa `'unsafe-inline'`.
+- **Tahap 2 — Modularisasi Frontend & Fitur Network Engineering:**
+  - `index.html` dimodularisasi ke `assets/css/app.css` dan 11 ES Modules di `assets/js/` (`constants.js`, `state.js`, `geometry.js`, `layout.js`, `mermaid.js`, `linter.js`, `exporter.js`, `dialogs.js`, `api.js`, `renderer.js`, `panels.js`, `app.js`).
+  - Perbaikan bug kritis: preservasi `color` dan `width` coretan saat save/undo/import JSON, dukungan multi-link paralel antar 2 perangkat, tampilan IP/VLAN badge di kanvas, posisi label mengikuti midpoint polyline aktual, guard UI Viewer konsisten, `beforeunload` & serialized autosave queue.
+  - Fitur baru: 20+ tipe perangkat enterprise, editor interface/port per perangkat, 7 jenis media kabel + speed + VLAN mode, Topology Linter (IP, port, subnet, SPOF, orphan), Hierarchical Auto-Layout, 5 template standar, Align/Distribute/Lock/Z-order, Layer toggles, Search kanvas (`Ctrl+F`), Minimap, Riwayat Versi UI, Log Audit UI, Ganti Password mandiri, Presence kolaborator, serta ekspor SVG+Legend, PNG 2×, PDF/Print Laporan, BOM CSV, Jadwal Kabel CSV, dan Draw.io XML.
+- **Tahap 3 — Pengujian & Dokumentasi:**
+  - Unit test modul ES frontend (`tests/test_frontend.mjs`), verifikasi PHP & CSP (`tests/run_tests.php`), pembaruan `test_smoke.php`, dan sinkronisasi seluruh dokumen di `docs/` serta `README.md`.
+
