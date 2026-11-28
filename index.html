@@ -7,7 +7,7 @@
 <title>NetCanvas — Network Topology Studio</title>
 <link rel="stylesheet" href="assets/css/app.css">
 </head>
-<body>
+<body class="auth-pending">
 <div class="app">
 <header class="topbar">
   <div class="brand">
@@ -396,7 +396,14 @@
 <div class="toast" id="toast"></div>
 
 <!-- Auth Gate -->
-<div id="authGate" style="display:none">
+<div id="authGate">
+  <div class="auth-card auth-checking" id="authChecking" aria-live="polite">
+    <div class="auth-brand">
+      <div class="auth-logo">⌘</div>
+      <div><h2>NetCanvas</h2><div style="color:var(--muted);font-size:12px;margin-top:2px">Network Topology Studio v2.0</div></div>
+    </div>
+    <p style="margin-bottom:0">Memeriksa sesi masuk…</p>
+  </div>
   <form class="auth-card" id="loginForm">
     <div class="auth-brand">
       <div class="auth-logo">⌘</div>

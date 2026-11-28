@@ -656,11 +656,26 @@ body[data-theme="light"] .sev-info { background: #e0f2fe; color: #0369a1; }
 .audit-table th { color: var(--muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: .7px; }
 
 /* Auth Gate */
+body.auth-pending .app,
+body.auth-locked .app {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
 #authGate {
   position: fixed; inset: 0; z-index: 200;
   background: radial-gradient(ellipse at 25% 0%, #243d70 0, transparent 45%), #080e1b;
-  display: grid; place-items: center; padding: 20px;
+  display: none; place-items: center; padding: 20px;
 }
+body.auth-pending #authGate,
+body.auth-locked #authGate {
+  display: grid;
+}
+body.auth-pending #loginForm { display: none; }
+body.auth-pending #authChecking { display: block; }
+body.auth-locked #loginForm { display: block; }
+body.auth-locked #authChecking { display: none; }
 body[data-theme="light"] #authGate { background: radial-gradient(ellipse at 25% 0%, #dce8ff 0, transparent 45%), #eef3fb; }
 .auth-card {
   width: min(430px, 100%); padding: 30px; background: var(--panel);

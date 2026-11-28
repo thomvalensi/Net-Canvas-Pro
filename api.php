@@ -71,8 +71,24 @@ function db(): PDO {
         ]);
         // A-10: Sesi database dalam UTC
         $pdo->exec("SET time_zone = '+00:00'");
+        ensureV2Schema($pdo, $config);
     }
     return $pdo;
+}
+
+function ensureV2Schema(PDO $pdo, array $config): void {
+    if (!empty($_SESSION['schema_v2_ready'])) return;
+    $dbName = (string)($config['db_name'] ?? '');
+    if ($dbName === '') return;
+    $colQ = $pdo->prepare("SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA=? AND TABLE_NAME='projects' AND COLUMN_NAME='version'");
+    $colQ->execute([$dbName]);
+    $tblQ = $pdo->prepare("SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA=? AND TABLE_NAME='project_presence'");
+    $tblQ->execute([$dbName]);
+    if ((int)$colQ->fetchColumn() === 0 || (int)$tblQ->fetchColumn() === 0) {
+        require_once __DIR__ . '/migrate.php';
+        runNetproMigration($pdo, $dbName);
+    }
+    $_SESSION['schema_v2_ready'] = true;
 }
 
 function user(): ?array { return $_SESSION['user'] ?? null; }

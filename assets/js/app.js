@@ -107,7 +107,8 @@ function updateProjectBadge() {
 }
 
 function showLogin(message = '') {
-  $id('authGate').style.display = 'grid';
+  document.body.classList.remove('auth-pending');
+  document.body.classList.add('auth-locked');
   $id('loginError').style.display = message ? 'block' : 'none';
   $id('loginError').textContent = message;
   $id('loginPassword').value = '';
@@ -115,7 +116,8 @@ function showLogin(message = '') {
 }
 
 function hideLogin() {
-  $id('authGate').style.display = 'none';
+  document.body.classList.remove('auth-pending', 'auth-locked');
+  window.dispatchEvent(new Event('resize'));
 }
 
 function applyUser() {

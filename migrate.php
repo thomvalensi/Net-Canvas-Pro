@@ -1,15 +1,6 @@
 <?php
 declare(strict_types=1);
 
-if (PHP_SAPI !== 'cli') {
-    $remoteIp = $_SERVER['REMOTE_ADDR'] ?? '';
-    if (!in_array($remoteIp, ['127.0.0.1', '::1'], true)) {
-        http_response_code(403);
-        exit('Akses ditolak. migrate.php hanya dapat dijalankan via CLI atau localhost.');
-    }
-    header('Content-Type: text/plain; charset=utf-8');
-}
-
 function resolveNetproConfigPath(): ?string {
     foreach ([getenv('NETPRO_CONFIG') ?: '', dirname(__DIR__) . '/netpro-config.php', __DIR__ . '/config.php'] as $p) {
         if ($p && file_exists($p)) return $p;
@@ -99,6 +90,14 @@ function runNetproMigration(PDO $pdo, string $dbName): array {
 }
 
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+    if (PHP_SAPI !== 'cli') {
+        $remoteIp = $_SERVER['REMOTE_ADDR'] ?? '';
+        if (!in_array($remoteIp, ['127.0.0.1', '::1'], true)) {
+            http_response_code(403);
+            exit('Akses ditolak. migrate.php hanya dapat dijalankan via CLI atau localhost.');
+        }
+        header('Content-Type: text/plain; charset=utf-8');
+    }
     $cfgPath = resolveNetproConfigPath();
     if (!$cfgPath) {
         fwrite(STDERR, "config.php tidak ditemukan. Jalankan setup.php terlebih dahulu.\n");
