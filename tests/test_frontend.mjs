@@ -1,11 +1,14 @@
 import assert from 'node:assert/strict';
 import { DEVICE_CATALOG, LINK_MEDIA, SAMPLE_MERMAID, TEMPLATES } from '../assets/js/constants.js';
 import {
+  commitSnapshotBeforeChange,
   contentSnapshot,
+  flushPendingEditHistory,
   loadNormalizedContent,
   normalizeStroke,
   redoLastChange,
   serialize,
+  setHistoryEditBefore,
   state,
   undoLastChange,
   markDirty,
@@ -14,6 +17,7 @@ import {
   computeBoundingBox,
   computeParallelLinkMap,
   connectorGeometry,
+  findObjectsInBox,
   polylineMidpoint,
 } from '../assets/js/geometry.js';
 import { alignNodes, autoLayoutTopology, distributeNodes } from '../assets/js/layout.js';
@@ -67,6 +71,43 @@ test('State preserves stroke color/width across serialize, snapshot, and undo/re
   assert.ok(contentSnapshot().includes('#ff0000'));
 });
 
+test('commitSnapshotBeforeChange records undo history for multi-object drag and edit grouping', () => {
+  loadNormalizedContent({
+    projectName: 'Drag Undo Test',
+    nodes: [
+      { id: 'n1', kind: 'router', title: 'R1', x: 100, y: 100 },
+      { id: 'n2', kind: 'switch', title: 'SW1', x: 300, y: 100 },
+    ],
+    links: [{ id: 'l1', from: 'n1', to: 'n2', points: [{ x: 200, y: 150 }] }],
+    zones: [{ id: 'z1', title: 'Core', x: 50, y: 50, w: 400, h: 200 }],
+    strokes: [{ d: 'M 10 10 L 50 50', color: '#f5ad4e', width: 3 }],
+  });
+
+  // Simulate multi-object pointer drag (capture before -> mutate -> commitSnapshotBeforeChange)
+  const beforeDrag = contentSnapshot();
+  state.nodes[0].x += 80;
+  state.nodes[1].x += 80;
+  state.zones[0].x += 80;
+  state.links[0].points[0].x += 80;
+  commitSnapshotBeforeChange(beforeDrag);
+
+  assert.equal(state.nodes[0].x, 180);
+  assert.equal(undoLastChange(), true);
+  assert.equal(state.nodes[0].x, 100);
+  assert.equal(state.nodes[1].x, 300);
+  assert.equal(state.zones[0].x, 50);
+  assert.equal(state.links[0].points[0].x, 200);
+
+  assert.equal(redoLastChange(), true);
+  assert.equal(state.nodes[0].x, 180);
+
+  // Simulate form focusin/focusout with no actual change -> should NOT push bogus undo entry
+  setHistoryEditBefore(contentSnapshot());
+  flushPendingEditHistory();
+  assert.equal(undoLastChange(), true); // should undo the drag, not a no-op edit
+  assert.equal(state.nodes[0].x, 100);
+});
+
 test('Geometry separates parallel multi-links & computes accurate polyline midpoint', () => {
   const a = { id: 'n1', x: 100, y: 100 };
   const b = { id: 'n2', x: 500, y: 100 };
@@ -87,6 +128,24 @@ test('Geometry separates parallel multi-links & computes accurate polyline midpo
 
   const bbox = computeBoundingBox({ nodes: [a, b], zones: [], strokes: [], links: [] });
   assert.ok(bbox.width > 500 && bbox.height > 150);
+
+  const hits = findObjectsInBox(
+    {
+      nodes: [
+        { id: 'n1', x: 100, y: 100, w: 168, h: 96 },
+        { id: 'n2', x: 500, y: 100, w: 168, h: 96 },
+        { id: 'n3', x: 900, y: 700, w: 168, h: 96 },
+      ],
+      zones: [{ id: 'z1', x: 80, y: 80, w: 620, h: 160 }],
+      links: [{ from: 'n1', to: 'n2' }, { from: 'n2', to: 'n3' }],
+      strokes: [{ d: 'M 150 150 L 200 180' }, { d: 'M 950 750 L 980 780' }],
+    },
+    { x1: 90, y1: 90, x2: 550, y2: 220 }
+  );
+  assert.deepEqual(hits.nodeIds, ['n1', 'n2']);
+  assert.deepEqual(hits.zoneIds, ['z1']);
+  assert.deepEqual(hits.strokeIndices, [0]);
+  assert.ok(hits.linkIndices.includes(0));
 });
 
 test('Linter detects invalid IP, duplicate IP, port conflict, subnet mismatch, SPOF, and orphan', () => {

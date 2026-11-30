@@ -29,6 +29,7 @@ import {
   redrawWires,
   screenToWorld,
   updateNodeText,
+  updateZoneText,
 } from './renderer.js';
 import { toast, uiPrompt } from './dialogs.js';
 
@@ -145,10 +146,23 @@ export function renderProperties() {
   const z = state.zones.find((x) => x.id === state.selectedZone);
   const n = state.nodes.find((x) => x.id === state.selected);
 
-  // Multi-selection inspector
-  if (state.selectedNodes.length > 1 && !z && !n) {
+  const totalSelected = (state.selectedNodes?.length || 0)
+    + (state.selectedZones?.length || 0)
+    + (state.selectedLinks?.length || 0)
+    + (state.selectedStrokes?.length || 0);
+
+  // Multi-selection inspector (any combination of >= 2 selected objects)
+  if (totalSelected > 1 || (state.selectedNodes.length > 1 && !z && !n)) {
+    const hasNodes = state.selectedNodes.length >= 2;
+    const summaryParts = [];
+    if (state.selectedNodes.length) summaryParts.push(`${state.selectedNodes.length} perangkat`);
+    if (state.selectedZones.length) summaryParts.push(`${state.selectedZones.length} area`);
+    if (state.selectedLinks.length) summaryParts.push(`${state.selectedLinks.length} koneksi`);
+    if (state.selectedStrokes.length) summaryParts.push(`${state.selectedStrokes.length} coretan`);
+
     box.innerHTML = `
-      <div class="prop-empty"><b>${state.selectedNodes.length} perangkat dipilih</b><br>Gunakan alat perataan atau distribusi di bawah ini.</div>
+      <div class="prop-empty"><b>${totalSelected} objek dipilih</b><br>${esc(summaryParts.join(' · '))}<br><small>Seret salah satu perangkat untuk memindahkan bersama, atau gunakan Shift+klik / seleksi kotak untuk menambah pilihan.</small></div>
+      ${hasNodes ? `
       <div class="section-title">Perataan (Align)</div>
       <div class="align-grid">
         <button type="button" class="sm" data-align="left">⫷ Kiri</button>
@@ -163,10 +177,12 @@ export function renderProperties() {
         <button type="button" class="sm" id="distVBtn" ${state.selectedNodes.length < 3 ? 'disabled' : ''}>↕ Distribusi V</button>
       </div>
       <div class="divider"></div>
+      ` : ''}
       <div class="field-row">
-        <button type="button" class="sm" id="multiLockBtn">🔒 Kunci / Buka</button>
+        <button type="button" class="sm" id="multiLockBtn" ${state.selectedNodes.length ? '' : 'disabled'}>🔒 Kunci / Buka</button>
         <button type="button" class="sm" id="multiDupBtn">⧠ Duplikasi</button>
       </div>
+      <button type="button" class="danger full-btn mt-sm" id="multiDelBtn">${icon('trash')} Hapus ${totalSelected} objek</button>
     `;
     box.querySelectorAll('[data-align]').forEach((btn) => {
       btn.onclick = () => {
@@ -177,18 +193,24 @@ export function renderProperties() {
         }
       };
     });
-    $('#distHBtn').onclick = () => {
-      if (editable && distributeNodes(state, state.selectedNodes, 'horizontal', (q) => nodeSizeOf(q))) {
-        markDirty(); draw();
-      }
-    };
-    $('#distVBtn').onclick = () => {
-      if (editable && distributeNodes(state, state.selectedNodes, 'vertical', (q) => nodeSizeOf(q))) {
-        markDirty(); draw();
-      }
-    };
+    const distH = $('#distHBtn');
+    const distV = $('#distVBtn');
+    if (distH) {
+      distH.onclick = () => {
+        if (editable && distributeNodes(state, state.selectedNodes, 'horizontal', (q) => nodeSizeOf(q))) {
+          markDirty(); draw();
+        }
+      };
+    }
+    if (distV) {
+      distV.onclick = () => {
+        if (editable && distributeNodes(state, state.selectedNodes, 'vertical', (q) => nodeSizeOf(q))) {
+          markDirty(); draw();
+        }
+      };
+    }
     $('#multiLockBtn').onclick = () => {
-      if (!editable) return;
+      if (!editable || !state.selectedNodes.length) return;
       const nodes = state.nodes.filter((q) => state.selectedNodes.includes(q.id));
       const allLocked = nodes.every((q) => q.locked);
       nodes.forEach((q) => { q.locked = !allLocked; });
@@ -198,6 +220,10 @@ export function renderProperties() {
     $('#multiDupBtn').onclick = () => {
       if (!editable) return;
       if (copySelection() && pasteSelection(true)) draw();
+    };
+    $('#multiDelBtn').onclick = () => {
+      if (!editable) return;
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', bubbles: true }));
     };
     return;
   }
@@ -219,17 +245,18 @@ export function renderProperties() {
         <div class="field"><label>Posisi Y</label><input id="zoneYInput" type="number" min="0" max="20000" value="${Math.round(z.y)}"></div>
       </div>
       <label class="checkbox-row"><input type="checkbox" id="zoneLockInput" ${z.locked ? 'checked' : ''}> Kunci posisi & ukuran area</label>
-      <div class="field"><label>Warna garis area</label><div class="color-options">${NODE_ACCENT_COLORS.map((c) => `<button type="button" class="swatch ${z.color === c ? 'active' : ''}" data-zone-color="${c}" style="background:${c}"></button>`).join('')}</div></div>
-      <button class="danger" id="deleteZoneBtn" style="width:100%">${icon('trash')} Hapus area</button>
+      <div class="field"><label>Warna garis area</label><div class="color-options">${NODE_ACCENT_COLORS.map((c) => `<button type="button" class="swatch ${z.color === c ? 'active' : ''}" data-zone-color="${c}"></button>`).join('')}</div></div>
+      <button class="danger full-btn" id="deleteZoneBtn">${icon('trash')} Hapus area</button>
     `;
-    $('#zoneTitleInput').oninput = (e) => { z.title = e.target.value; markDirty(); draw(); };
-    $('#zoneCidrInput').onchange = (e) => { z.cidr = e.target.value.trim(); markDirty(); draw(); };
-    $('#zoneVlanInput').onchange = (e) => { z.vlan = e.target.value.trim(); markDirty(); draw(); };
+    $('#zoneTitleInput').oninput = (e) => { z.title = e.target.value; updateZoneText(z); markDirty(); };
+    $('#zoneCidrInput').oninput = (e) => { z.cidr = e.target.value.trim(); updateZoneText(z); markDirty(); };
+    $('#zoneVlanInput').oninput = (e) => { z.vlan = e.target.value.trim(); updateZoneText(z); markDirty(); };
     $('#zoneLockInput').onchange = (e) => { z.locked = e.target.checked; markDirty(); draw(); };
     for (const [id, key, min] of [['zoneWidthInput', 'w', 180], ['zoneHeightInput', 'h', 120], ['zoneXInput', 'x', 0], ['zoneYInput', 'y', 0]]) {
       $('#' + id).onchange = (e) => { z[key] = Math.max(min, Math.min(20000, Number(e.target.value) || min)); markDirty(); draw(); };
     }
     box.querySelectorAll('[data-zone-color]').forEach((b) => {
+      b.style.backgroundColor = b.dataset.zoneColor;
       b.onclick = () => { z.color = z.color === b.dataset.zoneColor ? '' : b.dataset.zoneColor; markDirty(); draw(); };
     });
     $('#deleteZoneBtn').onclick = () => deleteZone(z.id);
@@ -296,7 +323,7 @@ export function renderProperties() {
     const st = state.strokes[state.selectedStroke];
     box.innerHTML = `
       <div class="prop-empty"><b>Coretan bebas dipilih</b><br>Tarik untuk memindahkan, gunakan handle sudut untuk mengubah ukuran, atau handle bulat untuk memutar.</div>
-      <div class="field"><label>Warna coretan</label><input id="strokeColorInput" type="color" value="${esc(st.color || '#f5ad4e')}" style="height:40px;padding:4px"></div>
+      <div class="field"><label>Warna coretan</label><input id="strokeColorInput" class="color-input" type="color" value="${esc(st.color || '#f5ad4e')}"></div>
       <div class="field"><label>Ketebalan garis (px)</label><input id="strokeWidthInput" type="number" min="1" max="24" step="0.5" value="${Number(st.width) || 3}"></div>
       <div class="field-row">
         <button id="strokeDuplicateBtn" type="button">Duplikasi</button>
@@ -372,14 +399,14 @@ export function renderProperties() {
     <div class="field"><label>Lokasi fisik / Rak</label><input id="propLocation" value="${esc(n.location || '')}" placeholder="Rack A · U4 · Lt.2"></div>
     <div class="field"><label>Catatan teknis</label><textarea id="propNote" placeholder="Fungsi, kredensial referensi, atau catatan…">${esc(n.note)}</textarea></div>
     <div class="section-title">Interfaces / Port <button type="button" class="sm" id="addIfaceBtn">+ Port</button></div>
-    <div class="iface-list">${ifacesHtml || '<div class="prop-empty" style="padding:2px 0">Belum ada interface terdefinisi.</div>'}</div>
+    <div class="iface-list">${ifacesHtml || '<div class="prop-empty prop-empty-compact">Belum ada interface terdefinisi.</div>'}</div>
     <div class="field-row">
       <button type="button" class="sm" id="zFrontBtn">⤒ Ke Depan</button>
       <button type="button" class="sm" id="zBackBtn">⤓ Ke Belakang</button>
     </div>
     <label class="checkbox-row"><input type="checkbox" id="propLocked" ${n.locked ? 'checked' : ''}> Kunci posisi perangkat</label>
-    <div class="field"><label>Warna aksen</label><div class="color-options">${NODE_ACCENT_COLORS.map((c) => `<button type="button" class="swatch ${n.color === c ? 'active' : ''}" data-color="${c}" style="background:${c}"></button>`).join('')}</div></div>
-    <button class="danger" id="deleteNodeBtn" style="width:100%">${icon('trash')} Hapus perangkat</button>
+    <div class="field"><label>Warna aksen</label><div class="color-options">${NODE_ACCENT_COLORS.map((c) => `<button type="button" class="swatch ${n.color === c ? 'active' : ''}" data-color="${c}"></button>`).join('')}</div></div>
+    <button class="danger full-btn" id="deleteNodeBtn">${icon('trash')} Hapus perangkat</button>
   `;
 
   $('#propTitle').oninput = (e) => { n.title = e.target.value; updateNodeText(n); markDirty(); };
@@ -425,6 +452,7 @@ export function renderProperties() {
     };
   });
   box.querySelectorAll('[data-color]').forEach((b) => {
+    b.style.backgroundColor = b.dataset.color;
     b.onclick = () => { n.color = n.color === b.dataset.color ? '' : b.dataset.color; markDirty(); draw(); };
   });
   $('#deleteNodeBtn').onclick = () => deleteNode(n.id);
@@ -529,7 +557,7 @@ export function openLinterModal() {
         <span class="sev-pill sev-${iss.severity}">${esc(iss.severity)}</span>
         <div>
           <strong>${esc(iss.title)}</strong>
-          <div style="color:var(--muted);font-size:11.5px;margin-top:3px">${esc(iss.detail)}</div>
+          <div class="linter-detail">${esc(iss.detail)}</div>
         </div>
       </button>
     `).join('');
@@ -554,7 +582,7 @@ export function initCanvasSearch() {
   const renderHits = () => {
     const q = inp.value.toLowerCase().trim();
     if (!q) {
-      res.innerHTML = '<div class="prop-empty" style="padding:4px">Ketik nama, IP, VLAN, vendor, atau catatan…</div>';
+      res.innerHTML = '<div class="prop-empty prop-empty-compact">Ketik nama, IP, VLAN, vendor, atau catatan…</div>';
       return;
     }
     const hits = state.nodes.filter((n) => {
@@ -562,7 +590,7 @@ export function initCanvasSearch() {
       return hay.includes(q);
     });
     if (!hits.length) {
-      res.innerHTML = '<div class="prop-empty" style="padding:4px">Perangkat tidak ditemukan.</div>';
+      res.innerHTML = '<div class="prop-empty prop-empty-compact">Perangkat tidak ditemukan.</div>';
       return;
     }
     res.innerHTML = hits.slice(0, 20).map((n) => `

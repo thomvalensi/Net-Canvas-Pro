@@ -337,3 +337,60 @@ export function computeBoundingBox(state, nodeSizeFn = null, pad = 60) {
     height: Math.max(200, maxY - minY),
   };
 }
+
+/**
+ * Finds all canvas objects (nodes, zones, links, strokes) whose bounds
+ * intersect the given world-space rectangle { x1, y1, x2, y2 }.
+ */
+export function findObjectsInBox(topology, rect, nodeSizeFn = null, activeLayers = null) {
+  const x1 = Math.min(rect.x1, rect.x2);
+  const x2 = Math.max(rect.x1, rect.x2);
+  const y1 = Math.min(rect.y1, rect.y2);
+  const y2 = Math.max(rect.y1, rect.y2);
+  const sizeOf = (n) => (nodeSizeFn ? nodeSizeFn(n) : { w: n.w || 168, h: n.h || 96 });
+  const showZones = activeLayers ? activeLayers.zones !== false : true;
+  const showAnnotations = activeLayers ? activeLayers.annotations !== false : true;
+
+  const nodeIds = (topology.nodes || [])
+    .filter((n) => {
+      const sz = sizeOf(n);
+      return n.x + sz.w >= x1 && n.x <= x2 && n.y + sz.h >= y1 && n.y <= y2;
+    })
+    .map((n) => n.id);
+
+  const zoneIds = showZones
+    ? (topology.zones || [])
+        .filter((z) => z.x + (z.w || 350) >= x1 && z.x <= x2 && z.y + (z.h || 260) >= y1 && z.y <= y2)
+        .map((z) => z.id)
+    : [];
+
+  const strokeIndices = showAnnotations
+    ? (topology.strokes || [])
+        .map((st, i) => {
+          const pts = st._pts && st._pts.length ? st._pts : parseStrokePoints(st.d);
+          if (!pts.length) return null;
+          const xs = pts.map((q) => q.x);
+          const ys = pts.map((q) => q.y);
+          return { i, bx1: Math.min(...xs), bx2: Math.max(...xs), by1: Math.min(...ys), by2: Math.max(...ys) };
+        })
+        .filter((q) => q && q.bx2 >= x1 && q.bx1 <= x2 && q.by2 >= y1 && q.by1 <= y2)
+        .map((q) => q.i)
+    : [];
+
+  const nodeMap = new Map((topology.nodes || []).map((n) => [n.id, n]));
+  const linkIndices = (topology.links || [])
+    .map((l, i) => ({ l, i, a: nodeMap.get(l.from), b: nodeMap.get(l.to) }))
+    .filter((q) => {
+      if (!q.a || !q.b) return false;
+      const sa = sizeOf(q.a);
+      const sb = sizeOf(q.b);
+      const lx1 = Math.min(q.a.x, q.b.x);
+      const lx2 = Math.max(q.a.x + sa.w, q.b.x + sb.w);
+      const ly1 = Math.min(q.a.y, q.b.y);
+      const ly2 = Math.max(q.a.y + sa.h, q.b.y + sb.h);
+      return lx2 >= x1 && lx1 <= x2 && ly2 >= y1 && ly1 <= y2;
+    })
+    .map((q) => q.i);
+
+  return { nodeIds, zoneIds, strokeIndices, linkIndices };
+}

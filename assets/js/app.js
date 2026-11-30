@@ -6,6 +6,8 @@ import {
 } from './constants.js';
 import {
   clearSelection,
+  commitSnapshotBeforeChange,
+  contentSnapshot,
   copySelection,
   getHistoryEditBefore,
   hasClipboard,
@@ -136,16 +138,16 @@ function applyUser() {
   $id('accountAvatarLarge').textContent = initial;
   $id('accountMenuTrigger').title = currentUser ? `${currentUser.display_name} · ${roleName(currentUser.role)}` : 'Akun dan pengaturan';
 
-  $id('accountMenu').style.display = currentUser ? '' : 'none';
-  $id('logoutBtn').style.display = currentUser ? '' : 'none';
-  $id('changePassMenuBtn').style.display = currentUser ? '' : 'none';
-  $id('usersBtn').style.display = isAdmin ? '' : 'none';
-  $id('auditsMenuBtn').style.display = isAdmin ? '' : 'none';
-  $id('accountAdminSeparator').style.display = isAdmin ? '' : 'none';
+  $id('accountMenu').hidden = !currentUser;
+  $id('logoutBtn').hidden = !currentUser;
+  $id('changePassMenuBtn').hidden = !currentUser;
+  $id('usersBtn').hidden = !isAdmin;
+  $id('auditsMenuBtn').hidden = !isAdmin;
+  $id('accountAdminSeparator').hidden = !isAdmin;
 
   ['newBtn', 'importBtn', 'saveBtn', 'connectModeBtn', 'addZoneBtn', 'addConnectionBtn', 'autoLayoutBtn', 'createSnapshotBtn', 'templatesBtn'].forEach((id) => {
     const el = $id(id);
-    if (el) el.style.display = canEdit() ? '' : 'none';
+    if (el) el.hidden = !canEdit();
   });
   $id('projectName').readOnly = !canEdit();
   if (!canEdit()) setSaveStatus('Mode hanya melihat', 'ok');
@@ -502,7 +504,7 @@ async function loadAuditsPage(page) {
           <td>${esc(a.display_name || '—')}</td>
           <td><span class="role-chip">${esc(a.action)}</span></td>
           <td>${esc(a.entity_type)}${a.entity_id ? ` #${a.entity_id}` : ''}</td>
-          <td><code>${esc(a.ip_address || '')}</code><br><small style="color:var(--muted)">${esc(a.details_json || '')}</small></td>
+          <td><code>${esc(a.ip_address || '')}</code><br><small class="muted-detail">${esc(a.details_json || '')}</small></td>
         </tr>
       `).join('');
     }
@@ -594,7 +596,7 @@ function initTemplatesModal() {
     <button type="button" class="template-card" data-tpl-id="${esc(tpl.id)}">
       <strong>${esc(tpl.name)}</strong>
       <small>${esc(tpl.description)}</small>
-      <small style="color:var(--blue)">${tpl.content.nodes.length} perangkat · ${tpl.content.links.length} koneksi</small>
+      <small class="template-meta">${tpl.content.nodes.length} perangkat · ${tpl.content.links.length} koneksi</small>
     </button>
   `).join('');
   grid.querySelectorAll('[data-tpl-id]').forEach((btn) => {
@@ -712,7 +714,7 @@ function initKeyboardAndEditGrouping() {
       clearTimeout(editTimer);
       if (!el.closest('.modal-backdrop,#authGate')) {
         // Group form typing into one undo step
-        setHistoryEditBefore(JSON.stringify(serialize()));
+        setHistoryEditBefore(contentSnapshot());
       }
     }
   });
@@ -754,6 +756,21 @@ function initKeyboardAndEditGrouping() {
     }
     if (typing) return;
 
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') {
+      e.preventDefault();
+      state.selectedNodes = state.nodes.map((n) => n.id);
+      state.selectedZones = layers.zones ? state.zones.map((z) => z.id) : [];
+      state.selectedLinks = state.links.map((_, i) => i);
+      state.selectedStrokes = layers.annotations ? (state.strokes || []).map((_, i) => i) : [];
+      const total = state.selectedNodes.length + state.selectedZones.length + state.selectedLinks.length + state.selectedStrokes.length;
+      state.selected = total === 1 && state.selectedNodes.length === 1 ? state.selectedNodes[0] : null;
+      state.selectedZone = total === 1 && state.selectedZones.length === 1 ? state.selectedZones[0] : null;
+      state.selectedLink = total === 1 && state.selectedLinks.length === 1 ? state.selectedLinks[0] : null;
+      state.selectedStroke = total === 1 && state.selectedStrokes.length === 1 ? state.selectedStrokes[0] : null;
+      draw();
+      if (total) toast(`${total} objek dipilih`);
+      return;
+    }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') { e.preventDefault(); copySelection(); return; }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v') { e.preventDefault(); if (pasteSelection(canEdit())) draw(); return; }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') { e.preventDefault(); if (canEdit() && copySelection() && pasteSelection(true)) draw(); return; }
@@ -935,9 +952,10 @@ function wireToolbarAndModals() {
       try {
         const d = JSON.parse(src);
         if (!Array.isArray(d.nodes) || !Array.isArray(d.links)) throw new Error('Invalid');
-        loadNormalizedContent(d, d.projectName || state.projectName);
+        const before = contentSnapshot();
+        loadNormalizedContent(d, d.projectName || state.projectName, true);
         $id('projectName').value = state.projectName;
-        markDirty();
+        commitSnapshotBeforeChange(before);
         draw(); fit();
         $id('importModal').classList.remove('open');
         toast('Proyek JSON berhasil diimpor');
@@ -949,8 +967,9 @@ function wireToolbarAndModals() {
     }
     const parsed = parseMermaid(src);
     if (!parsed.nodes.length) { toast('Node tidak ditemukan. Periksa sintaks Mermaid.'); return; }
-    loadNormalizedContent({ ...parsed, projectName: state.projectName }, state.projectName);
-    markDirty();
+    const before = contentSnapshot();
+    loadNormalizedContent({ ...parsed, projectName: state.projectName }, state.projectName, true);
+    commitSnapshotBeforeChange(before);
     draw(); fit();
     $id('importModal').classList.remove('open');
     toast(`${state.nodes.length} perangkat dan ${state.links.length} koneksi diimpor`);

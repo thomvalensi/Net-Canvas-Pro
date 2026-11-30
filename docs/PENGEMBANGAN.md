@@ -31,5 +31,6 @@ Jalankan suite pengujian PHP & keamanan serta unit test modul frontend ES:
 
 ```bat
 C:\xampp\php\php.exe tests/run_tests.php
+C:\xampp\php\php.exe tests/test_api_http.php
 node tests/test_frontend.mjs
 ```

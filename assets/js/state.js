@@ -251,17 +251,18 @@ export function markDirty() {
 }
 
 export function commitSnapshotBeforeChange(beforeSnapshot) {
-  if (lastHistorySnapshot !== beforeSnapshot) {
+  const current = contentSnapshot();
+  if (current !== beforeSnapshot) {
     undoHistory.push(beforeSnapshot);
     if (undoHistory.length > 100) undoHistory.shift();
     redoHistory.length = 0;
-    lastHistorySnapshot = contentSnapshot();
+    lastHistorySnapshot = current;
   }
   state.dirty = true;
   hooks.onDirty?.();
 }
 
-export function loadNormalizedContent(content, nameOverride = null) {
+export function loadNormalizedContent(content, nameOverride = null, preserveHistory = false) {
   const norm = normalizeProjectContent(content);
   state.nodes = norm.nodes;
   state.links = norm.links;
@@ -272,10 +273,12 @@ export function loadNormalizedContent(content, nameOverride = null) {
   state.connectMode = false;
   state.connectFrom = null;
   recalcSequences();
-  state.dirty = false;
-  undoHistory.length = 0;
-  redoHistory.length = 0;
-  lastHistorySnapshot = contentSnapshot();
+  if (!preserveHistory) {
+    state.dirty = false;
+    undoHistory.length = 0;
+    redoHistory.length = 0;
+    lastHistorySnapshot = contentSnapshot();
+  }
 }
 
 export function applyHistorySnapshot(snapshot, label) {

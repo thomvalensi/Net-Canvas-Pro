@@ -105,6 +105,7 @@ Menindaklanjuti evaluasi kesesuaian standar industri, seluruh perbaikan dan peni
   - `index.html` dimodularisasi ke `assets/css/app.css` dan 11 ES Modules di `assets/js/` (`constants.js`, `state.js`, `geometry.js`, `layout.js`, `mermaid.js`, `linter.js`, `exporter.js`, `dialogs.js`, `api.js`, `renderer.js`, `panels.js`, `app.js`).
   - Perbaikan bug kritis: preservasi `color` dan `width` coretan saat save/undo/import JSON, dukungan multi-link paralel antar 2 perangkat, tampilan IP/VLAN badge di kanvas, posisi label mengikuti midpoint polyline aktual, guard UI Viewer konsisten, `beforeunload` & serialized autosave queue.
   - Fitur baru: 20+ tipe perangkat enterprise, editor interface/port per perangkat, 7 jenis media kabel + speed + VLAN mode, Topology Linter (IP, port, subnet, SPOF, orphan), Hierarchical Auto-Layout, 5 template standar, Align/Distribute/Lock/Z-order, Layer toggles, Search kanvas (`Ctrl+F`), Minimap, Riwayat Versi UI, Log Audit UI, Ganti Password mandiri, Presence kolaborator, serta ekspor SVG+Legend, PNG 2×, PDF/Print Laporan, BOM CSV, Jadwal Kabel CSV, dan Draw.io XML.
-- **Tahap 3 — Pengujian & Dokumentasi:**
-  - Unit test modul ES frontend (`tests/test_frontend.mjs`), verifikasi PHP & CSP (`tests/run_tests.php`), pembaruan `test_smoke.php`, dan sinkronisasi seluruh dokumen di `docs/` serta `README.md`.
+- **Tahap 3 — Pengujian, CSP Penuh & Dokumentasi:**
+  - Seluruh atribut `style="..."` inline di `index.html`, `app.js`, dan `panels.js` dihapus sehingga header CSP diperketat penuh menjadi `script-src 'self'; style-src 'self'` tanpa `'unsafe-inline'`.
+  - Unit test modul ES frontend (`tests/test_frontend.mjs`), pengujian HTTP API end-to-end (`tests/test_api_http.php`), verifikasi PHP & CSP (`tests/run_tests.php`), pembaruan `test_smoke.php` dan `info.json` (`status: stable`), serta sinkronisasi seluruh dokumen di `docs/` dan `README.md`.
 

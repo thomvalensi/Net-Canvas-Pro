@@ -10,12 +10,15 @@ import {
   normalizeLink,
   normalizeStroke,
   prefs,
+  redoHistory,
   state,
+  undoHistory,
 } from './state.js';
 import {
   computeBoundingBox,
   computeParallelLinkMap,
   connectorGeometry,
+  findObjectsInBox,
   nearestAnchorOnNode,
   parseStrokePoints,
   pointSegmentDistance,
@@ -244,6 +247,12 @@ export function updateNodeText(n) {
   } else if (sub) {
     sub.remove();
   }
+}
+
+export function updateZoneText(z) {
+  const titleEl = document.querySelector(`.zone[data-zone-id="${CSS.escape(z.id)}"] .zone-title`);
+  if (!titleEl) return;
+  titleEl.textContent = [z.title, z.cidr, z.vlan ? `VLAN ${z.vlan}` : ''].filter(Boolean).join(' · ');
 }
 
 function selectNode(id, additive = false) {
@@ -664,6 +673,7 @@ function renderStrokes(svg) {
       if (!canEditFn()) { draw(); return; }
       const start = screenToWorld(ev.clientX, ev.clientY);
       const original = state.strokes[idx].d;
+      const before = contentSnapshot();
       let moved = false;
       path.setPointerCapture?.(ev.pointerId);
       function move(e) {
@@ -679,7 +689,7 @@ function renderStrokes(svg) {
         window.removeEventListener('pointermove', move);
         window.removeEventListener('pointerup', up);
         if (moved) {
-          markDirty();
+          commitSnapshotBeforeChange(before);
           toast('Coretan dipindahkan · Ctrl+Z untuk undo');
         }
         draw();
@@ -851,8 +861,7 @@ export function draw() {
     for (const z of state.zones) {
       const e = document.createElement('div');
       e.className = 'zone'
-        + (state.selectedZone === z.id ? ' selected' : '')
-        + (state.selectedZones?.includes(z.id) && (state.selectedZones.length + state.selectedNodes.length > 1) ? ' multi-selected' : '');
+        + (state.selectedZone === z.id ? ' selected' : (state.selectedZones?.includes(z.id) ? ' multi-selected' : ''));
       e.dataset.zoneId = z.id;
       Object.assign(e.style, { left: z.x + 'px', top: z.y + 'px', width: z.w + 'px', height: z.h + 'px' });
       if (z.color) e.style.setProperty('--zone-border', z.color);
@@ -877,8 +886,7 @@ export function draw() {
   for (const n of sortedNodes) {
     const e = document.createElement('div');
     e.className = 'node'
-      + (state.selected === n.id ? ' selected' : '')
-      + (state.selectedNodes.includes(n.id) && (state.selectedNodes.length + (state.selectedZones?.length || 0) > 1) ? ' multi-selected' : '')
+      + (state.selected === n.id ? ' selected' : (state.selectedNodes.includes(n.id) ? ' multi-selected' : ''))
       + (n.locked ? ' locked' : '');
     e.dataset.id = n.id;
     e.dataset.kind = n.kind;
@@ -1020,7 +1028,7 @@ function nodePointerDown(ev) {
     return;
   }
 
-  if (!state.selectedNodes.includes(id) || state.selectedNodes.length + state.selectedZones.length < 2) {
+  if (!state.selectedNodes.includes(id) || state.selectedNodes.length + state.selectedZones.length + (state.selectedStrokes?.length || 0) < 2) {
     clearSelection();
     state.selected = id;
     state.selectedNodes = [id];
@@ -1036,6 +1044,7 @@ function nodePointerDown(ev) {
     ? state.selectedNodes.filter((mid) => !state.nodes.find((q) => q.id === mid)?.locked)
     : [id];
   const movingZoneIds = (state.selectedZones || []).filter((zid) => !state.zones.find((q) => q.id === zid)?.locked);
+  const movingStrokeIdx = [...(state.selectedStrokes || [])];
   const originals = movingIds.map((mid) => {
     const item = state.nodes.find((x) => x.id === mid);
     return item ? { id: mid, x: item.x, y: item.y } : null;
@@ -1044,6 +1053,16 @@ function nodePointerDown(ev) {
     const item = state.zones.find((x) => x.id === zid);
     return item ? { id: zid, x: item.x, y: item.y } : null;
   }).filter(Boolean);
+  const strokeOriginals = movingStrokeIdx.map((idx) => {
+    const st = state.strokes?.[idx];
+    return st ? { idx, d: st.d } : null;
+  }).filter(Boolean);
+  const movingSet = new Set(movingIds);
+  const waypointOriginals = state.links
+    .map((l, idx) => (movingSet.has(l.from) && movingSet.has(l.to) && Array.isArray(l.points)
+      ? { idx, points: l.points.map((pt) => ({ x: pt.x, y: pt.y })) }
+      : null))
+    .filter(Boolean);
 
   const startX = ev.clientX;
   const startY = ev.clientY;
@@ -1083,6 +1102,17 @@ function nodePointerDown(ev) {
       item.y = snapToGrid(o.y + dy, prefs.snapEnabled);
       const zoneEl = document.querySelector(`.zone[data-zone-id="${CSS.escape(item.id)}"]`);
       if (zoneEl) { zoneEl.style.left = item.x + 'px'; zoneEl.style.top = item.y + 'px'; }
+    }
+    for (const o of strokeOriginals) {
+      const st = state.strokes?.[o.idx];
+      if (!st) continue;
+      st.d = translateStrokePath(o.d, dx, dy);
+      st._pts = parseStrokePoints(st.d);
+    }
+    for (const w of waypointOriginals) {
+      const l = state.links[w.idx];
+      if (!l) continue;
+      l.points = w.points.map((pt) => ({ x: pt.x + dx, y: pt.y + dy }));
     }
     redrawWires();
   }
@@ -1292,11 +1322,15 @@ export function initCanvasInteractions() {
   const canvasEl = $('#canvas');
   if (!wrapEl || !viewportEl || !canvasEl) return;
 
-  // Marquee element
+  // Marquee element lives inside #viewport (screen-space) so drag selection works anywhere in the viewport
   const marquee = document.createElement('div');
   marquee.className = 'selection-box';
   marquee.id = 'selectionBox';
-  canvasEl.append(marquee);
+  viewportEl.append(marquee);
+
+  const clearMarqueePreview = () => {
+    document.querySelectorAll('.marquee-preview').forEach((el) => el.classList.remove('marquee-preview'));
+  };
 
   // Wheel zoom
   viewportEl.addEventListener('wheel', (e) => {
@@ -1305,7 +1339,7 @@ export function initCanvasInteractions() {
     setZoom(state.zoom * factor, e.clientX, e.clientY);
   }, { passive: false });
 
-  // Panning
+  // Panning (Space+drag, middle button, or right button)
   viewportEl.addEventListener('pointerdown', (e) => {
     if (!(spaceHeld || e.button === 1 || e.button === 2)) return;
     if (e.target.closest('button,.palette-item')) return;
@@ -1316,7 +1350,40 @@ export function initCanvasInteractions() {
     viewportEl.setPointerCapture?.(e.pointerId);
   });
 
-  // Freehand, Eraser, & Marquee pointerdown
+  // Marquee box-selection (viewport-wide when tool === 'select')
+  viewportEl.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || spaceHeld || state.connectMode || state.tool !== 'select') return;
+    if (e.target.closest('.node,.zone-title,.zone-resize,.wire,.wire-hit,.wire-label,.wire-waypoint,.wire-endpoint-handle,.freehand-path,button,input,select,textarea,.palette-item')) {
+      return;
+    }
+    e.preventDefault();
+    e.stopPropagation();
+    const vr = viewportEl.getBoundingClientRect();
+    const sx = e.clientX - vr.left;
+    const sy = e.clientY - vr.top;
+    const zoneEl = e.target.closest?.('.zone');
+    selectionSession = {
+      startClientX: e.clientX,
+      startClientY: e.clientY,
+      startX: sx,
+      startY: sy,
+      currentClientX: e.clientX,
+      currentClientY: e.clientY,
+      shiftKey: e.shiftKey,
+      zoneTargetId: zoneEl?.dataset?.zoneId || null,
+      pointerId: e.pointerId,
+      moved: false,
+    };
+    suppressCanvasClick = true;
+    marquee.style.display = 'block';
+    marquee.style.left = sx + 'px';
+    marquee.style.top = sy + 'px';
+    marquee.style.width = '0px';
+    marquee.style.height = '0px';
+    viewportEl.setPointerCapture?.(e.pointerId);
+  }, true);
+
+  // Freehand & Eraser pointerdown on canvas
   canvasEl.addEventListener('pointerdown', (e) => {
     if (e.button !== 0 || spaceHeld || state.connectMode) return;
     if (e.target.closest('.node,.zone-title,.zone-resize,button,.palette-item,.wire-endpoint-handle,.wire-waypoint')) return;
@@ -1341,20 +1408,7 @@ export function initCanvasInteractions() {
       $('#wires').append(path);
       freehandSession.el = path;
       viewportEl.setPointerCapture?.(e.pointerId);
-      return;
     }
-
-    if (!['canvas', 'wires', 'zones', 'nodes', 'emptyHint'].includes(e.target.id) && !e.target.classList.contains('zone')) return;
-    e.preventDefault();
-    const p = screenToWorld(e.clientX, e.clientY);
-    selectionSession = { startX: p.x, startY: p.y, currentX: p.x, currentY: p.y, pointerId: e.pointerId, moved: false };
-    suppressCanvasClick = true;
-    marquee.style.display = 'block';
-    marquee.style.left = p.x + 'px';
-    marquee.style.top = p.y + 'px';
-    marquee.style.width = '0px';
-    marquee.style.height = '0px';
-    viewportEl.setPointerCapture?.(e.pointerId);
   }, true);
 
   function eraseAt(x, y) {
@@ -1398,18 +1452,31 @@ export function initCanvasInteractions() {
       return;
     }
     if (selectionSession) {
-      const p = screenToWorld(e.clientX, e.clientY);
-      selectionSession.currentX = p.x;
-      selectionSession.currentY = p.y;
-      selectionSession.moved = Math.abs(p.x - selectionSession.startX) > 3 || Math.abs(p.y - selectionSession.startY) > 3;
-      marquee.style.left = Math.min(selectionSession.startX, p.x) + 'px';
-      marquee.style.top = Math.min(selectionSession.startY, p.y) + 'px';
-      marquee.style.width = Math.abs(p.x - selectionSession.startX) + 'px';
-      marquee.style.height = Math.abs(p.y - selectionSession.startY) + 'px';
+      const s = selectionSession;
+      s.currentClientX = e.clientX;
+      s.currentClientY = e.clientY;
+      const vr = viewportEl.getBoundingClientRect();
+      const cx = e.clientX - vr.left;
+      const cy = e.clientY - vr.top;
+      s.moved = Math.hypot(e.clientX - s.startClientX, e.clientY - s.startClientY) > 4;
+      marquee.style.left = Math.min(s.startX, cx) + 'px';
+      marquee.style.top = Math.min(s.startY, cy) + 'px';
+      marquee.style.width = Math.abs(cx - s.startX) + 'px';
+      marquee.style.height = Math.abs(cy - s.startY) + 'px';
+
+      if (s.moved) {
+        const w1 = screenToWorld(s.startClientX, s.startClientY);
+        const w2 = screenToWorld(e.clientX, e.clientY);
+        const hits = findObjectsInBox(state, { x1: w1.x, y1: w1.y, x2: w2.x, y2: w2.y }, (n) => nodeSizeOf(n), layers);
+        const nodeSet = new Set(hits.nodeIds);
+        const zoneSet = new Set(hits.zoneIds);
+        $$('.node').forEach((el) => el.classList.toggle('marquee-preview', nodeSet.has(el.dataset.id)));
+        $$('.zone').forEach((el) => el.classList.toggle('marquee-preview', zoneSet.has(el.dataset.zoneId)));
+      }
     }
   });
 
-  window.addEventListener('pointerup', () => {
+  const finishMarqueeOrPointer = () => {
     if (panSession) {
       panSession = null;
       wrapEl.classList.remove('is-panning');
@@ -1439,40 +1506,54 @@ export function initCanvasInteractions() {
       const s = selectionSession;
       selectionSession = null;
       marquee.style.display = 'none';
+      clearMarqueePreview();
       if (s.moved) {
-        const x1 = Math.min(s.startX, s.currentX);
-        const x2 = Math.max(s.startX, s.currentX);
-        const y1 = Math.min(s.startY, s.currentY);
-        const y2 = Math.max(s.startY, s.currentY);
-        state.selectedNodes = state.nodes.filter((n) => {
-          const sz = nodeSizeOf(n);
-          return n.x + sz.w >= x1 && n.x <= x2 && n.y + sz.h >= y1 && n.y <= y2;
-        }).map((n) => n.id);
-        state.selectedZones = state.zones.filter((z) => z.x + z.w >= x1 && z.x <= x2 && z.y + z.h >= y1 && z.y <= y2).map((z) => z.id);
-        state.selectedStrokes = (state.strokes || []).map((st, i) => {
-          const pts = st._pts || parseStrokePoints(st.d);
-          if (!pts.length) return null;
-          const xs = pts.map((q) => q.x);
-          const ys = pts.map((q) => q.y);
-          return { i, x1: Math.min(...xs), x2: Math.max(...xs), y1: Math.min(...ys), y2: Math.max(...ys) };
-        }).filter((q) => q && q.x2 >= x1 && q.x1 <= x2 && q.y2 >= y1 && q.y1 <= y2).map((q) => q.i);
-        state.selectedStroke = state.selectedStrokes.length === 1 ? state.selectedStrokes[0] : null;
-        state.selectedLinks = state.links.map((l, i) => {
-          const a = state.nodes.find((n) => n.id === l.from);
-          const b = state.nodes.find((n) => n.id === l.to);
-          return { i, a, b };
-        }).filter((q) => q.a && q.b && Math.max(q.a.x, q.b.x) >= x1 && Math.min(q.a.x, q.b.x) <= x2 && Math.max(q.a.y, q.b.y) >= y1 && Math.min(q.a.y, q.b.y) <= y2).map((q) => q.i);
-        state.selectedLink = state.selectedLinks.length === 1 ? state.selectedLinks[0] : null;
-        state.selected = state.selectedNodes.length === 1 && state.selectedZones.length === 0 ? state.selectedNodes[0] : null;
-        state.selectedZone = state.selectedZones.length === 1 && state.selectedNodes.length === 0 ? state.selectedZones[0] : null;
+        const w1 = screenToWorld(s.startClientX, s.startClientY);
+        const w2 = screenToWorld(s.currentClientX, s.currentClientY);
+        const hits = findObjectsInBox(state, { x1: w1.x, y1: w1.y, x2: w2.x, y2: w2.y }, (n) => nodeSizeOf(n), layers);
+        const merge = (prev, next) => (s.shiftKey ? [...new Set([...(prev || []), ...next])] : next);
+
+        state.selectedNodes = merge(state.selectedNodes, hits.nodeIds);
+        state.selectedZones = merge(state.selectedZones, hits.zoneIds);
+        state.selectedStrokes = merge(state.selectedStrokes, hits.strokeIndices);
+        state.selectedLinks = merge(state.selectedLinks, hits.linkIndices);
+
+        const total = state.selectedNodes.length + state.selectedZones.length + state.selectedStrokes.length + state.selectedLinks.length;
+        state.selected = total === 1 && state.selectedNodes.length === 1 ? state.selectedNodes[0] : null;
+        state.selectedZone = total === 1 && state.selectedZones.length === 1 ? state.selectedZones[0] : null;
+        state.selectedStroke = total === 1 && state.selectedStrokes.length === 1 ? state.selectedStrokes[0] : null;
+        state.selectedLink = total === 1 && state.selectedLinks.length === 1 ? state.selectedLinks[0] : null;
+
         draw();
-      } else {
+        if (total > 0) {
+          const parts = [];
+          if (state.selectedNodes.length) parts.push(`${state.selectedNodes.length} perangkat`);
+          if (state.selectedZones.length) parts.push(`${state.selectedZones.length} area`);
+          if (state.selectedLinks.length) parts.push(`${state.selectedLinks.length} koneksi`);
+          if (state.selectedStrokes.length) parts.push(`${state.selectedStrokes.length} coretan`);
+          toast(`${total} objek dipilih (${parts.join(', ')})`);
+        }
+      } else if (s.zoneTargetId) {
+        if (s.shiftKey) {
+          const has = state.selectedZones.includes(s.zoneTargetId);
+          state.selectedZones = has ? state.selectedZones.filter((id) => id !== s.zoneTargetId) : [...state.selectedZones, s.zoneTargetId];
+          state.selectedZone = state.selectedZones.length === 1 && state.selectedNodes.length === 0 ? state.selectedZones[0] : null;
+        } else {
+          clearSelection();
+          state.selectedZones = [s.zoneTargetId];
+          state.selectedZone = s.zoneTargetId;
+        }
+        draw();
+      } else if (!s.shiftKey) {
         clearSelection();
         draw();
       }
       setTimeout(() => { suppressCanvasClick = false; }, 0);
     }
-  });
+  };
+
+  window.addEventListener('pointerup', finishMarqueeOrPointer);
+  window.addEventListener('pointercancel', finishMarqueeOrPointer);
 
   canvasEl.addEventListener('click', (e) => {
     if (suppressCanvasClick) return;
@@ -1562,6 +1643,8 @@ export function initContextMenu({ onUndo, onRedo, onCopy, onPaste, onDuplicate, 
     }
 
     const canEdit = canEditFn();
+    menuEl.querySelector('[data-context-action="undo"]').disabled = !canEdit || !undoHistory.length;
+    menuEl.querySelector('[data-context-action="redo"]').disabled = !canEdit || !redoHistory.length;
     menuEl.querySelector('[data-context-action="paste"]').disabled = !canEdit;
     menuEl.querySelector('[data-context-action="duplicate"]').disabled = !canEdit;
     menuEl.querySelector('[data-context-action="delete"]').disabled = !canEdit;

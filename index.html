@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'">
 <title>NetCanvas — Network Topology Studio</title>
-<link rel="stylesheet" href="assets/css/app.css?v=2.0.1">
+<link rel="stylesheet" href="assets/css/app.css?v=2.0.6">
 </head>
 <body class="auth-pending">
 <div class="app">
@@ -85,11 +85,11 @@
           <div><strong id="accountBadge" class="account-badge"></strong><small id="accountRoleHint">Akun NetCanvas</small></div>
         </div>
         <div class="menu-separator"></div>
-        <button type="button" class="menu-item" id="changePassMenuBtn" style="display:none">🔑 <span>Ganti password saya</span></button>
-        <button type="button" class="menu-item" id="usersBtn" style="display:none">♙ <span>Kelola pengguna</span></button>
-        <button type="button" class="menu-item" id="auditsMenuBtn" style="display:none">☰ <span>Log Audit Keamanan</span></button>
-        <div class="menu-separator" id="accountAdminSeparator" style="display:none"></div>
-        <button type="button" class="menu-item danger-item" id="logoutBtn" style="display:none">↪ <span>Keluar</span></button>
+        <button type="button" class="menu-item" id="changePassMenuBtn" hidden>🔑 <span>Ganti password saya</span></button>
+        <button type="button" class="menu-item" id="usersBtn" hidden>♙ <span>Kelola pengguna</span></button>
+        <button type="button" class="menu-item" id="auditsMenuBtn" hidden>☰ <span>Log Audit Keamanan</span></button>
+        <div class="menu-separator" id="accountAdminSeparator" hidden></div>
+        <button type="button" class="menu-item danger-item" id="logoutBtn" hidden>↪ <span>Keluar</span></button>
       </div>
     </details>
   </div>
@@ -102,10 +102,10 @@
     <div id="paletteContainer"></div>
     <div class="divider"></div>
     <div class="section-title">Aksi Kanvas</div>
-    <button type="button" id="autoLayoutBtn" style="width:100%;margin-bottom:7px">✦ Rapikan Auto-Layout</button>
-    <button type="button" id="fitBtn" style="width:100%;margin-bottom:7px">⌗ Sesuaikan tampilan</button>
-    <button type="button" id="connectModeBtn" style="width:100%;margin-bottom:7px">↗ Mode hubungkan</button>
-    <button type="button" id="addZoneBtn" style="width:100%">▱ Tambah area / zona</button>
+    <button type="button" id="autoLayoutBtn" class="full-btn mb-sm">✦ Rapikan Auto-Layout</button>
+    <button type="button" id="fitBtn" class="full-btn mb-sm">⌗ Sesuaikan tampilan</button>
+    <button type="button" id="connectModeBtn" class="full-btn mb-sm">↗ Mode hubungkan</button>
+    <button type="button" id="addZoneBtn" class="full-btn">▱ Tambah area / zona</button>
     <div class="sidebar-note">
       <strong>Tips cepat</strong>
       Tarik perangkat ke kanvas atau klik untuk menambah di tengah. <code>Ctrl+F</code> cari IP/perangkat, <code>Shift+klik</code> multi-pilih &amp; Align, dobel-klik garis untuk belokan.
@@ -169,7 +169,7 @@
     <div class="divider"></div>
     <div class="section-title">Daftar Koneksi</div>
     <div id="connections"><div class="prop-empty">Belum ada koneksi.</div></div>
-    <button type="button" id="addConnectionBtn" style="width:100%;margin-top:6px">＋ Tambah koneksi</button>
+    <button type="button" id="addConnectionBtn" class="full-btn mt-sm">＋ Tambah koneksi</button>
   </aside>
 </div>
 </div>
@@ -195,7 +195,7 @@
     <div class="modal-head"><h2 id="exportModalTitle">Ekspor Proyek &amp; Dokumen Lapangan</h2><button type="button" class="ghost close-btn" data-close="exportModal" aria-label="Tutup">✕</button></div>
     <div class="modal-body">
       <p>Pilih format ekspor gambar, dokumen cetak PDF, jadwal kabel/BOM CSV untuk tim lapangan, atau format diagram standar.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+      <div class="export-actions">
         <button type="button" class="primary" id="downloadSvgBtn">⇩ SVG Bersih + Legend</button>
         <button type="button" class="primary" id="downloadPngBtn">⇩ PNG Resolusi 2×</button>
         <button type="button" class="primary" id="printReportBtn">🖨 Cetak / PDF Laporan</button>
@@ -205,7 +205,7 @@
         <button type="button" id="downloadMermaidBtn">⇩ Mermaid (.mmd)</button>
         <button type="button" id="downloadJsonBtn">⇩ Proyek JSON</button>
       </div>
-      <textarea id="exportText" spellcheck="false" style="height:170px" readonly></textarea>
+      <textarea id="exportText" class="export-textarea" spellcheck="false" readonly></textarea>
     </div>
     <div class="modal-foot">
       <button type="button" data-close="exportModal">Tutup</button>
@@ -300,7 +300,7 @@
       <p>Atur peran akses pengguna. Password wajib minimal 12 karakter.</p>
       <div id="userList" class="manager-list"></div>
       <form class="manager-form" id="createUserForm">
-        <h3 style="font-size:13px;margin:0 0 10px">Tambah pengguna</h3>
+        <h3 class="form-subtitle">Tambah pengguna</h3>
         <div class="form-grid">
           <div class="field"><label>Username</label><input id="newUsername" required minlength="3" autocomplete="off" pattern="[A-Za-z0-9_.-]{3,80}"></div>
           <div class="field"><label>Nama tampilan</label><input id="newDisplayName" required></div>
@@ -342,7 +342,7 @@
         </select>
         <button type="button" class="danger sm" id="auditPruneBtn">Bersihkan Log &gt; 180 Hari</button>
       </div>
-      <div style="overflow:auto;max-height:380px">
+      <div class="table-scroll">
         <table class="audit-table">
           <thead><tr><th>Waktu (UTC)</th><th>Pengguna</th><th>Aksi</th><th>Entitas</th><th>IP &amp; Detail</th></tr></thead>
           <tbody id="auditTableBody"></tbody>
@@ -400,14 +400,14 @@
   <div class="auth-card auth-checking" id="authChecking" aria-live="polite">
     <div class="auth-brand">
       <div class="auth-logo">⌘</div>
-      <div><h2>NetCanvas</h2><div style="color:var(--muted);font-size:12px;margin-top:2px">Network Topology Studio v2.0</div></div>
+      <div><h2>NetCanvas</h2><div class="auth-subtitle">Network Topology Studio v2.0</div></div>
     </div>
-    <p style="margin-bottom:0">Memeriksa sesi masuk…</p>
+    <p class="mb-0">Memeriksa sesi masuk…</p>
   </div>
   <form class="auth-card" id="loginForm" hidden>
     <div class="auth-brand">
       <div class="auth-logo">⌘</div>
-      <div><h2>NetCanvas</h2><div style="color:var(--muted);font-size:12px;margin-top:2px">Network Topology Studio v2.0</div></div>
+      <div><h2>NetCanvas</h2><div class="auth-subtitle">Network Topology Studio v2.0</div></div>
     </div>
     <p>Masuk untuk membuka dan mengelola topologi jaringan kantor bersama tim Anda.</p>
     <label for="loginUsername">Username</label>
@@ -441,6 +441,6 @@
   </section>
 </div>
 
-<script type="module" src="assets/js/app.js?v=2.0.1"></script>
+<script type="module" src="assets/js/app.js?v=2.0.6"></script>
 </body>
 </html>

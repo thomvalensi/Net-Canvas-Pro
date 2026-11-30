@@ -5,7 +5,7 @@ $root = dirname(__DIR__);
 echo "== NetCanvas v2.0 Verification Suite ==\n";
 
 // 1. PHP Syntax Checks
-$phpFiles = ['api.php', 'setup.php', 'migrate.php', 'test_smoke.php'];
+$phpFiles = ['api.php', 'setup.php', 'migrate.php', 'test_smoke.php', 'tests/test_api_http.php'];
 foreach ($phpFiles as $file) {
     $path = $root . DIRECTORY_SEPARATOR . $file;
     assert(file_exists($path), "Missing $file");
@@ -21,12 +21,17 @@ $indexHtml = file_get_contents($root . '/index.html');
 $htaccess = file_get_contents($root . '/.htaccess');
 assert($indexHtml !== false && $htaccess !== false);
 assert(str_contains($indexHtml, "script-src 'self'"), 'index.html must enforce strict script-src self');
-assert(!str_contains($indexHtml, "script-src 'self' 'unsafe-inline'"), 'index.html must NOT allow unsafe-inline scripts');
+assert(str_contains($indexHtml, "style-src 'self'"), 'index.html must enforce strict style-src self');
+assert(!str_contains($indexHtml, "'unsafe-inline'"), 'index.html must NOT allow unsafe-inline anywhere');
 assert(str_contains($htaccess, "script-src 'self'"), '.htaccess must enforce strict script-src self');
-assert(!str_contains($htaccess, "script-src 'self' 'unsafe-inline'"), '.htaccess must NOT allow unsafe-inline scripts');
+assert(str_contains($htaccess, "style-src 'self'"), '.htaccess must enforce strict style-src self');
+assert(!str_contains($htaccess, "'unsafe-inline'"), '.htaccess must NOT allow unsafe-inline anywhere');
 assert(preg_match_all('/<script\b/i', $indexHtml) === 1, 'index.html must have only one external module script tag');
 assert(preg_match('/<script\s+type="module"\s+src="assets\/js\/app\.js(?:\?[^"]*)?"><\/script>/', $indexHtml) === 1, 'index.html must load assets/js/app.js as module');
-echo "[PASS] Strict CSP & modular script assertions\n";
+assert(!preg_match('/\bstyle\s*=/i', $indexHtml), 'index.html must have zero inline style attributes');
+assert(!preg_match('/\bstyle\s*=/i', file_get_contents($root . '/assets/js/app.js')), 'app.js must have zero inline style attributes');
+assert(!preg_match('/\bstyle\s*=/i', file_get_contents($root . '/assets/js/panels.js')), 'panels.js must have zero inline style attributes');
+echo "[PASS] Strict CSP (script-src & style-src self-only) & modular script assertions\n";
 
 // 2b. Verify all JS module imports resolve and all static $id() references exist in index.html
 $jsFiles = glob($root . '/assets/js/*.js');

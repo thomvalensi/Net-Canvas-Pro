@@ -1,8 +1,8 @@
 {
-    "name" : "NetCanvas LAN",
+    "name": "NetCanvas LAN",
+    "version": "2.0.0",
     "description": "Aplikasi mapping visual jaringan kantor",
     "category": "networking",
     "tags": ["networking"],
-    "status": "dev"
+    "status": "stable"
 }
-
